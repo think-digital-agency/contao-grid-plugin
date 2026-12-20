@@ -66,3 +66,21 @@ test('readState falls back to list/lg for missing or invalid values', () => {
 test('readState survives a storage that throws (privacy mode)', () => {
     assert.deepEqual(view.readState({ getItem: () => { throw new Error('denied'); } }), { mode: 'list', bp: 'lg' });
 });
+
+const RANGE_I18N = { hidden: 'ausgeblendet', hiddenFrom: 'ausgeblendet ab %s', hiddenUntil: 'ausgeblendet bis %s', hiddenRange: 'ausgeblendet %s–%s' };
+
+test('liAttributes names the hidden range a breakpoint sits in', () => {
+    const until = view.liAttributes(view.parseMarker(marker({ xs: [12, 0, 1], sm: [12, 0, 1], md: [12, 0, 1] })), RANGE_I18N);
+    assert.equal(until.attrs['data-tdg-label-sm'], 'ausgeblendet bis md');
+    assert.equal(until.attrs['data-tdg-label-lg'], '12/12');
+
+    const all = view.liAttributes(view.parseMarker(marker({ xs: [12, 0, 1], sm: [12, 0, 1], md: [12, 0, 1], lg: [12, 0, 1], xl: [12, 0, 1] })), RANGE_I18N);
+    assert.equal(all.attrs['data-tdg-label-md'], 'ausgeblendet');
+
+    const range = view.liAttributes(view.parseMarker(marker({ sm: [12, 0, 1], md: [12, 0, 1] })), RANGE_I18N);
+    assert.equal(range.attrs['data-tdg-label-md'], 'ausgeblendet sm–md');
+
+    const split = view.liAttributes(view.parseMarker(marker({ xs: [12, 0, 1], lg: [12, 0, 1], xl: [12, 0, 1] })), RANGE_I18N);
+    assert.equal(split.attrs['data-tdg-label-xs'], 'ausgeblendet bis xs');
+    assert.equal(split.attrs['data-tdg-label-xl'], 'ausgeblendet ab lg');
+});

@@ -16,6 +16,8 @@ use Contao\StringUtil;
  * Sources, per breakpoint and per kind (column / offset): the plugin fields
  * win over Bootstrap-4 classes typed into the CSS class field (cssID[1]).
  * `hide` / `d-{bp}-none` hides from that breakpoint upward (ADR-010).
+ * The Design+ utilities `u-hidden@{bp}-up` / `u-hidden@{bp}-down` hide a fixed
+ * range and do not cascade; any of them hiding a breakpoint wins (ADR-011).
  * Wrappers (every type in TL_WRAPPERS) are always full width.
  */
 final class GridLayout
@@ -27,6 +29,9 @@ final class GridLayout
     /** d-{bp}-none hides, any other Bootstrap-4 display value shows again. */
     private const DISPLAY_PATTERN = '/^d-(?:(sm|md|lg|xl)-)?(none|inline|inline-block|block|table|table-row|table-cell|flex|inline-flex|grid)$/';
 
+    /** Design+ utility: -up hides from bp, -down hides xs…bp (Bootstrap-4 media-breakpoint-down). */
+    private const UTILITY_HIDDEN_PATTERN = '/^u-hidden@(xs|sm|md|lg|xl)-(up|down)$/';
+
     /**
      * @param array<string, mixed> $row
      *
@@ -36,7 +41,7 @@ final class GridLayout
     {
         $wrapper = $this->isWrapper((string) ($row['type'] ?? ''));
 
-        $css = $wrapper ? [[], [], []] : $this->fromCssField($row['cssID'] ?? null);
+        $css = $wrapper ? [[], [], [], []] : $this->fromCssField($row['cssID'] ?? null);
         $columns = $wrapper ? [] : $this->pluginValues($row['dma_simplegrid_columnsettings'] ?? null, 'column') + $css[0];
         $offsets = $wrapper ? [] : $this->pluginValues($row['dma_simplegrid_offsetsettings'] ?? null, 'offset') + $css[1];
 
@@ -67,7 +72,7 @@ final class GridLayout
                 $offset = $offsets[$bp];
             }
 
-            $out[$bp] = ['span' => $span, 'offset' => $offset, 'hidden' => $hidden];
+            $out[$bp] = ['span' => $span, 'offset' => $offset, 'hidden' => $hidden || isset($css[3][$bp])];
         }
 
         return ['wrapper' => $wrapper, 'bp' => $out];
@@ -151,7 +156,7 @@ final class GridLayout
     /**
      * Bootstrap-4 grid classes typed into the CSS class field.
      *
-     * @return array{array<string, int>, array<string, int>, array<string, 'hide'|'show'>}
+     * @return array{array<string, int>, array<string, int>, array<string, 'hide'|'show'>, array<string, true>}
      */
     private function fromCssField(mixed $value): array
     {
@@ -159,12 +164,13 @@ final class GridLayout
         $classes = $cssId[1] ?? '';
 
         if (!\is_string($classes) || '' === trim($classes)) {
-            return [[], [], []];
+            return [[], [], [], []];
         }
 
         $columns = [];
         $offsets = [];
         $display = [];
+        $utilityHidden = [];
 
         foreach (preg_split('/\s+/', trim($classes)) ?: [] as $token) {
             if (preg_match(self::COLUMN_PATTERN, $token, $m)) {
@@ -173,9 +179,15 @@ final class GridLayout
                 $offsets[($m[1] ?? '') ?: 'xs'] = (int) $m[2];
             } elseif (preg_match(self::DISPLAY_PATTERN, $token, $m)) {
                 $display[($m[1] ?? '') ?: 'xs'] = 'none' === $m[2] ? 'hide' : 'show';
+            } elseif (preg_match(self::UTILITY_HIDDEN_PATTERN, $token, $m)) {
+                $at = array_search($m[1], GridConfig::BREAKPOINTS, true);
+                $range = 'up' === $m[2]
+                    ? \array_slice(GridConfig::BREAKPOINTS, $at)
+                    : \array_slice(GridConfig::BREAKPOINTS, 0, $at + 1);
+                $utilityHidden += array_fill_keys($range, true);
             }
         }
 
-        return [$columns, $offsets, $display];
+        return [$columns, $offsets, $display, $utilityHidden];
     }
 }

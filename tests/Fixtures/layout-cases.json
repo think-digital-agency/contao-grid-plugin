@@ -13,5 +13,13 @@
     {"name": "foreign wrapper", "js": false, "wrapper": true, "row": {"type": "accordionStart", "cssID": ["", "col-md-6"]}, "expect": {"xs": [12, 0, 0], "sm": [12, 0, 0], "md": [12, 0, 0], "lg": [12, 0, 0], "xl": [12, 0, 0]}},
     {"name": "span plus offset over 12", "js": true, "row": {"dma_simplegrid_columnsettings": [{"xs": "", "sm": "", "md": "8", "lg": "", "xl": ""}], "dma_simplegrid_offsetsettings": [{"xs": "", "sm": "", "md": "6", "lg": "", "xl": ""}]}, "expect": {"xs": [12, 0, 0], "sm": [12, 0, 0], "md": [8, 6, 0], "lg": [8, 6, 0], "xl": [8, 6, 0]}},
     {"name": "css d-none d-md-block", "js": false, "row": {"cssID": ["", "d-none d-md-block col-md-6"]}, "expect": {"xs": [12, 0, 1], "sm": [12, 0, 1], "md": [6, 0, 0], "lg": [6, 0, 0], "xl": [6, 0, 0]}},
-    {"name": "css d-md-none d-xl-flex", "js": false, "row": {"cssID": ["", "d-md-none d-xl-flex"]}, "expect": {"xs": [12, 0, 0], "sm": [12, 0, 0], "md": [12, 0, 1], "lg": [12, 0, 1], "xl": [12, 0, 0]}}
+    {"name": "css d-md-none d-xl-flex", "js": false, "row": {"cssID": ["", "d-md-none d-xl-flex"]}, "expect": {"xs": [12, 0, 0], "sm": [12, 0, 0], "md": [12, 0, 1], "lg": [12, 0, 1], "xl": [12, 0, 0]}},
+    {"name": "css u-hidden@md-up", "js": false, "row": {"cssID": ["", "u-hidden@md-up"]}, "expect": {"xs": [12, 0, 0], "sm": [12, 0, 0], "md": [12, 0, 1], "lg": [12, 0, 1], "xl": [12, 0, 1]}},
+    {"name": "css u-hidden@md-down col-lg-6", "js": false, "row": {"cssID": ["", "u-hidden@md-down col-lg-6"]}, "expect": {"xs": [12, 0, 1], "sm": [12, 0, 1], "md": [12, 0, 1], "lg": [6, 0, 0], "xl": [6, 0, 0]}},
+    {"name": "css u-hidden@xs-up", "js": false, "row": {"cssID": ["", "u-hidden@xs-up"]}, "expect": {"xs": [12, 0, 1], "sm": [12, 0, 1], "md": [12, 0, 1], "lg": [12, 0, 1], "xl": [12, 0, 1]}},
+    {"name": "css u-hidden@xl-down", "js": false, "row": {"cssID": ["", "u-hidden@xl-down"]}, "expect": {"xs": [12, 0, 1], "sm": [12, 0, 1], "md": [12, 0, 1], "lg": [12, 0, 1], "xl": [12, 0, 1]}},
+    {"name": "css u-hidden@xs-down", "js": false, "row": {"cssID": ["", "u-hidden@xs-down"]}, "expect": {"xs": [12, 0, 1], "sm": [12, 0, 0], "md": [12, 0, 0], "lg": [12, 0, 0], "xl": [12, 0, 0]}},
+    {"name": "css u-hidden@md-up u-hidden@sm-down (any rule hides)", "js": false, "row": {"cssID": ["", "u-hidden@md-up u-hidden@sm-down"]}, "expect": {"xs": [12, 0, 1], "sm": [12, 0, 1], "md": [12, 0, 1], "lg": [12, 0, 1], "xl": [12, 0, 1]}},
+    {"name": "css u-hidden@sm-down beats d-sm-block", "js": false, "row": {"cssID": ["", "d-sm-block u-hidden@sm-down"]}, "expect": {"xs": [12, 0, 1], "sm": [12, 0, 1], "md": [12, 0, 0], "lg": [12, 0, 0], "xl": [12, 0, 0]}},
+    {"name": "plugin hide lg + css u-hidden@sm-down", "js": false, "row": {"dma_simplegrid_columnsettings": [{"xs": "", "sm": "", "md": "6", "lg": "hide", "xl": ""}], "cssID": ["", "u-hidden@sm-down"]}, "expect": {"xs": [12, 0, 1], "sm": [12, 0, 1], "md": [6, 0, 0], "lg": [6, 0, 1], "xl": [6, 0, 1]}}
 ]

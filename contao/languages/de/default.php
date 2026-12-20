@@ -14,6 +14,9 @@ $GLOBALS['TL_LANG']['MSC']['tdg_grid'] = [
     'list' => 'Liste',
     'grid' => 'Grid',
     'toolbar' => 'Ansicht der Elementliste',
+    'hidden' => 'ausgeblendet',
     'hiddenFrom' => 'ausgeblendet ab %s',
+    'hiddenUntil' => 'ausgeblendet bis %s',
+    'hiddenRange' => 'ausgeblendet %s–%s',
     'bp' => ['xs' => 'alle Größen', 'sm' => 'ab 576 px', 'md' => 'ab 768 px', 'lg' => 'ab 992 px', 'xl' => 'ab 1200 px'],
 ];

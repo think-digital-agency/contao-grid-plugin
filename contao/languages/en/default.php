@@ -14,6 +14,9 @@ $GLOBALS['TL_LANG']['MSC']['tdg_grid'] = [
     'list' => 'List',
     'grid' => 'Grid',
     'toolbar' => 'Element list view',
+    'hidden' => 'hidden',
     'hiddenFrom' => 'hidden from %s',
+    'hiddenUntil' => 'hidden up to %s',
+    'hiddenRange' => 'hidden %s–%s',
     'bp' => ['xs' => 'all sizes', 'sm' => 'from 576 px', 'md' => 'from 768 px', 'lg' => 'from 992 px', 'xl' => 'from 1200 px'],
 ];

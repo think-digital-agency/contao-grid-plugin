@@ -19,7 +19,10 @@
         list: 'List',
         grid: 'Grid',
         toolbar: 'Element list view',
+        hidden: 'hidden',
         hiddenFrom: 'hidden from %s',
+        hiddenUntil: 'hidden up to %s',
+        hiddenRange: 'hidden %s–%s',
         bp: { xs: 'all sizes', sm: 'from 576 px', md: 'from 768 px', lg: 'from 992 px', xl: 'from 1200 px' }
     };
 
@@ -46,20 +49,37 @@
         return out;
     }
 
-    function liAttributes(parsed, i18n) {
-        var style = {}, attrs = {}, hidden = [], firstHidden = null;
-        var hiddenFrom = (i18n && i18n.hiddenFrom) || FALLBACK_I18N.hiddenFrom;
+    // Label for a hidden breakpoint: the contiguous hidden run it sits in.
+    function hiddenLabel(parsed, i, t) {
+        var start = i, end = i;
+        while (start > 0 && parsed.bp[BP[start - 1]].hidden) { start--; }
+        while (end < BP.length - 1 && parsed.bp[BP[end + 1]].hidden) { end++; }
+        var last = end === BP.length - 1;
+        if (start === 0 && last) {
+            return t('hidden');
+        }
+        if (last) {
+            return t('hiddenFrom').replace('%s', BP[start]);
+        }
+        if (start === 0) {
+            return t('hiddenUntil').replace('%s', BP[end]);
+        }
+        return t('hiddenRange').replace('%s', BP[start]).replace('%s', BP[end]);
+    }
 
-        BP.forEach(function (bp) {
+    function liAttributes(parsed, i18n) {
+        var style = {}, attrs = {}, hidden = [];
+        var t = function (key) { return (i18n && i18n[key]) || FALLBACK_I18N[key]; };
+
+        BP.forEach(function (bp, i) {
             var v = parsed.bp[bp];
             style['--tdg-span-' + bp] = String(v.span);
             style['--tdg-off-' + bp] = String(v.off);
             if (v.hidden) {
                 hidden.push(bp);
-                firstHidden = firstHidden || bp;
             }
             attrs['data-tdg-label-' + bp] = v.hidden
-                ? hiddenFrom.replace('%s', firstHidden)
+                ? hiddenLabel(parsed, i, t)
                 : (v.off ? v.off + ' + ' : '') + v.span + '/12';
         });
 
