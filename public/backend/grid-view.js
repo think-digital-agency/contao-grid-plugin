@@ -23,6 +23,8 @@
         hiddenFrom: 'hidden from %s',
         hiddenUntil: 'hidden up to %s',
         hiddenRange: 'hidden %s–%s',
+        hiddenOne: '1 element hidden at %s – visible at another breakpoint or in the list',
+        hiddenMany: '%d elements hidden at %s – visible at another breakpoint or in the list',
         bp: { xs: 'all sizes', sm: 'from 576 px', md: 'from 768 px', lg: 'from 992 px', xl: 'from 1200 px' }
     };
 
@@ -109,8 +111,18 @@
         };
     }
 
+    // Toolbar notice: hidden elements are only a thin marker in the grid.
+    function hiddenNotice(count, bp, i18n) {
+        if (!count) {
+            return '';
+        }
+        var key = count === 1 ? 'hiddenOne' : 'hiddenMany';
+        var text = (i18n && i18n[key]) || FALLBACK_I18N[key];
+        return text.replace('%d', String(count)).replace('%s', bp);
+    }
+
     if (typeof module !== 'undefined' && module.exports) {
-        module.exports = { parseMarker: parseMarker, liAttributes: liAttributes, shouldActivate: shouldActivate, readState: readState };
+        module.exports = { parseMarker: parseMarker, liAttributes: liAttributes, shouldActivate: shouldActivate, readState: readState, hiddenNotice: hiddenNotice };
         return;
     }
 
@@ -181,8 +193,13 @@
             bps.appendChild(button({ 'data-tdg-bp': bp }, bp, (t.bp || FALLBACK_I18N.bp)[bp]));
         });
 
+        var notice = document.createElement('span');
+        notice.className = 'tdg-toolbar__notice';
+        notice.setAttribute('role', 'status');
+
         bar.appendChild(modes);
         bar.appendChild(bps);
+        bar.appendChild(notice);
         return bar;
     }
 
@@ -204,6 +221,14 @@
             bar.querySelectorAll('[data-tdg-bp]').forEach(function (b) {
                 b.setAttribute('aria-pressed', String(b.getAttribute('data-tdg-bp') === state.bp));
             });
+            var notice = bar.querySelector('.tdg-toolbar__notice');
+            var list = bar.nextElementSibling;
+            if (notice && list) {
+                var count = state.mode === 'grid'
+                    ? list.querySelectorAll(':scope > li[data-tdg-hidden~="' + state.bp + '"]').length
+                    : 0;
+                notice.textContent = hiddenNotice(count, state.bp, i18n);
+            }
         });
     }
 

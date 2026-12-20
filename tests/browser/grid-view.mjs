@@ -117,16 +117,36 @@ await setBp('md');
     check('2 md: md-8 + offset 6 wraps to its own row with offset', o && near(o.left, (r._width + GAP) * 6 / 12) && o.top > a.top);
 }
 
-// 3 — hidden
+// 3 — hidden: a marker in the gap, no space taken (ADR-012)
 {
-    const label = await page.evaluate(() => {
-        const li = [...document.querySelectorAll('ul.tdg-list > li')].find((l) => l.textContent.includes('Ausgeblendet ab md'));
-        return { hidden: li.getAttribute('data-tdg-hidden'), after: getComputedStyle(li, '::after').content, preview: getComputedStyle(li.querySelector('.cte_content') || li).display };
-    });
-    check('3 md: hidden element is a mini card labelled "ausgeblendet ab md"', label.hidden === 'md lg xl' && label.after.includes('ausgeblendet ab md') && label.preview === 'none', JSON.stringify(label));
+    const find = "[...document.querySelectorAll('ul.tdg-list > li')].find((l) => l.textContent.includes('Ausgeblendet ab md'))";
+    const state = () => page.evaluate((find) => {
+        const li = eval(find);
+        const card = li.querySelector('.tl_content');
+        return {
+            hidden: li.getAttribute('data-tdg-hidden'),
+            width: li.getBoundingClientRect().width,
+            marker: getComputedStyle(li, '::before').content,
+            popover: getComputedStyle(card).opacity,
+            badge: getComputedStyle(li, '::after').display === 'none' ? '' : getComputedStyle(li, '::after').content,
+            notice: document.querySelector('.tdg-toolbar__notice').textContent,
+            x: li.getBoundingClientRect().left,
+            y: li.getBoundingClientRect().top,
+        };
+    }, find);
+    const s = await state();
+    check('3 md: hidden element takes no width, shows a gap marker', s.hidden === 'md lg xl' && s.width < 1 && s.marker === '""' && s.popover === '0', JSON.stringify(s));
+    check('3 md: toolbar notice counts the hidden element', /^1 Element bei md ausgeblendet/.test(s.notice), s.notice);
+    await page.mouse.move(s.x - 4, s.y + 6);
+    const hover = await state();
+    check('3 md: hover opens the card with "ausgeblendet ab md"', hover.popover === '1' && hover.badge.includes('ausgeblendet ab md'), JSON.stringify(hover));
+    await page.mouse.move(0, 0);
+    await page.evaluate((find) => eval(find).querySelector('.tl_content a[href]').focus(), find);
+    check('3 md: keyboard focus opens the card too', (await state()).popover === '1');
+    await page.evaluate(() => document.activeElement.blur());
     await setBp('sm');
-    const sm = await page.evaluate(() => getComputedStyle([...document.querySelectorAll('ul.tdg-list > li')].find((l) => l.textContent.includes('Ausgeblendet ab md')), '::after').content);
-    check('3 sm: same element shows normally (6/12)', sm.includes('6/12'), sm);
+    const sm = await state();
+    check('3 sm: same element shows normally (6/12), notice empty', sm.badge.includes('6/12') && sm.width > 50 && sm.notice === '', JSON.stringify(sm));
 }
 
 // 4 — drag & drop in the grid

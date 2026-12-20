@@ -147,32 +147,120 @@ ul.tdg-grid > li[data-tdg-wrapper] > .tl_content {
     background-image: linear-gradient(90deg, rgba(5, 148, 255, .10), transparent 60%);
 }
 
-/* --- hidden on the active breakpoint: hatched mini card -------------------- */
+/* --- hidden on the active breakpoint: a marker in the gap ------------------
+ *
+ * In the front end a hidden element takes no space, so here it takes none
+ * either (ADR-012): zero width, and a negative margin cancels its own gap, so
+ * its neighbours sit exactly where they render. A hatched strip fills the gap
+ * before it; hover or keyboard focus opens the element's card as a popover
+ * (name, width badge, edit, ⋯). It is not sortable here — the toolbar notice
+ * says where it can be reached.
+ */
 
 ul.tdg-bp-xs > li[data-tdg-hidden~="xs"],
 ul.tdg-bp-sm > li[data-tdg-hidden~="sm"],
 ul.tdg-bp-md > li[data-tdg-hidden~="md"],
 ul.tdg-bp-lg > li[data-tdg-hidden~="lg"],
 ul.tdg-bp-xl > li[data-tdg-hidden~="xl"] {
-    --tdg-span: 2;
+    --tdg-span: 0;
     --tdg-off: 0;
-    min-width: 140px;
-    opacity: .75;
+    flex-basis: 0;
+    width: 0;
+    margin-right: calc(-1 * var(--tdg-gap));
+    align-self: stretch;
 }
 
+ul.tdg-bp-xs > li[data-tdg-hidden~="xs"]::before,
+ul.tdg-bp-sm > li[data-tdg-hidden~="sm"]::before,
+ul.tdg-bp-md > li[data-tdg-hidden~="md"]::before,
+ul.tdg-bp-lg > li[data-tdg-hidden~="lg"]::before,
+ul.tdg-bp-xl > li[data-tdg-hidden~="xl"]::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: calc(-1 * var(--tdg-gap));
+    width: var(--tdg-gap);
+    height: max(100%, 24px);
+    border-radius: 2px;
+    background: repeating-linear-gradient(135deg, rgba(125, 125, 125, .55) 0 3px, transparent 3px 6px);
+    cursor: help;
+}
+
+ul.tdg-bp-xs > li[data-tdg-hidden~="xs"]:is(:hover, :focus-within)::before,
+ul.tdg-bp-sm > li[data-tdg-hidden~="sm"]:is(:hover, :focus-within)::before,
+ul.tdg-bp-md > li[data-tdg-hidden~="md"]:is(:hover, :focus-within)::before,
+ul.tdg-bp-lg > li[data-tdg-hidden~="lg"]:is(:hover, :focus-within)::before,
+ul.tdg-bp-xl > li[data-tdg-hidden~="xl"]:is(:hover, :focus-within)::before {
+    background: var(--tdg-accent);
+}
+
+/* The card itself: invisible, but its links stay focusable (keyboard opens it). */
 ul.tdg-bp-xs > li[data-tdg-hidden~="xs"] > .tl_content,
 ul.tdg-bp-sm > li[data-tdg-hidden~="sm"] > .tl_content,
 ul.tdg-bp-md > li[data-tdg-hidden~="md"] > .tl_content,
 ul.tdg-bp-lg > li[data-tdg-hidden~="lg"] > .tl_content,
 ul.tdg-bp-xl > li[data-tdg-hidden~="xl"] > .tl_content {
-    background-image: repeating-linear-gradient(135deg, rgba(125, 125, 125, .16) 0 6px, transparent 6px 12px);
+    position: absolute;
+    z-index: 5;
+    top: 0;
+    left: 0;
+    width: 240px;
+    height: auto;
+    opacity: 0;
+    pointer-events: none;
+    background-image: repeating-linear-gradient(135deg, rgba(125, 125, 125, .12) 0 6px, transparent 6px 12px);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, .18);
+}
+
+ul.tdg-bp-xs > li[data-tdg-hidden~="xs"]:is(:hover, :focus-within) > .tl_content,
+ul.tdg-bp-sm > li[data-tdg-hidden~="sm"]:is(:hover, :focus-within) > .tl_content,
+ul.tdg-bp-md > li[data-tdg-hidden~="md"]:is(:hover, :focus-within) > .tl_content,
+ul.tdg-bp-lg > li[data-tdg-hidden~="lg"]:is(:hover, :focus-within) > .tl_content,
+ul.tdg-bp-xl > li[data-tdg-hidden~="xl"]:is(:hover, :focus-within) > .tl_content {
+    opacity: 1;
+    pointer-events: auto;
 }
 
 ul.tdg-bp-xs > li[data-tdg-hidden~="xs"] .cte_content,
 ul.tdg-bp-sm > li[data-tdg-hidden~="sm"] .cte_content,
 ul.tdg-bp-md > li[data-tdg-hidden~="md"] .cte_content,
 ul.tdg-bp-lg > li[data-tdg-hidden~="lg"] .cte_content,
-ul.tdg-bp-xl > li[data-tdg-hidden~="xl"] .cte_content {
+ul.tdg-bp-xl > li[data-tdg-hidden~="xl"] .cte_content,
+ul.tdg-bp-xs > li[data-tdg-hidden~="xs"] .drag-handle,
+ul.tdg-bp-sm > li[data-tdg-hidden~="sm"] .drag-handle,
+ul.tdg-bp-md > li[data-tdg-hidden~="md"] .drag-handle,
+ul.tdg-bp-lg > li[data-tdg-hidden~="lg"] .drag-handle,
+ul.tdg-bp-xl > li[data-tdg-hidden~="xl"] .drag-handle {
+    display: none;
+}
+
+/* Width badge only with the popover, above it. */
+ul.tdg-bp-xs > li[data-tdg-hidden~="xs"]::after,
+ul.tdg-bp-sm > li[data-tdg-hidden~="sm"]::after,
+ul.tdg-bp-md > li[data-tdg-hidden~="md"]::after,
+ul.tdg-bp-lg > li[data-tdg-hidden~="lg"]::after,
+ul.tdg-bp-xl > li[data-tdg-hidden~="xl"]::after {
+    display: none;
+}
+
+ul.tdg-bp-xs > li[data-tdg-hidden~="xs"]:is(:hover, :focus-within)::after,
+ul.tdg-bp-sm > li[data-tdg-hidden~="sm"]:is(:hover, :focus-within)::after,
+ul.tdg-bp-md > li[data-tdg-hidden~="md"]:is(:hover, :focus-within)::after,
+ul.tdg-bp-lg > li[data-tdg-hidden~="lg"]:is(:hover, :focus-within)::after,
+ul.tdg-bp-xl > li[data-tdg-hidden~="xl"]:is(:hover, :focus-within)::after {
+    display: block;
+    z-index: 6;
+    top: -18px;
+    left: 0;
+    right: auto;
+}
+
+.tdg-toolbar__notice {
+    font-size: .75rem;
+    color: var(--text-light, #777);
+}
+
+.tdg-toolbar:not(.is-grid) .tdg-toolbar__notice {
     display: none;
 }
 

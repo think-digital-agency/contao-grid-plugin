@@ -84,3 +84,12 @@ test('liAttributes names the hidden range a breakpoint sits in', () => {
     assert.equal(split.attrs['data-tdg-label-xs'], 'ausgeblendet bis xs');
     assert.equal(split.attrs['data-tdg-label-xl'], 'ausgeblendet ab lg');
 });
+
+const NOTICE_I18N = { hiddenOne: '1 Element bei %s ausgeblendet', hiddenMany: '%d Elemente bei %s ausgeblendet' };
+
+test('hiddenNotice: nothing when no element is hidden, singular and plural otherwise', () => {
+    assert.equal(view.hiddenNotice(0, 'lg', NOTICE_I18N), '');
+    assert.equal(view.hiddenNotice(1, 'lg', NOTICE_I18N), '1 Element bei lg ausgeblendet');
+    assert.equal(view.hiddenNotice(3, 'md', NOTICE_I18N), '3 Elemente bei md ausgeblendet');
+    assert.match(view.hiddenNotice(2, 'sm', null), /2 .*sm/);
+});
