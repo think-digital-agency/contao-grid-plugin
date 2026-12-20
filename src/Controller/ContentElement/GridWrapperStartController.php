@@ -62,7 +62,13 @@ class GridWrapperStartController extends AbstractContentElementController
             array_values(array_filter($classes, static fn (string $c): bool => !$isGrid($c))),
         );
 
-        $template->set('wrapper_grid_class', implode(' ', $gridClasses) ?: 'col-12');
+        // No column class at all → full width, also when only visibility classes
+        // (u-hidden@…, d-*) are set; without it the wrapper shrinks to its content.
+        if ([] === array_filter($gridClasses, static fn (string $c): bool => str_starts_with($c, 'col-'))) {
+            array_unshift($gridClasses, 'col-12');
+        }
+
+        $template->set('wrapper_grid_class', implode(' ', $gridClasses));
         $template->set('wrapper_inner_class', implode(' ', $innerClasses));
         $template->set('wrapper_id', ($cssId[0] ?? '') !== '' ? ' id="'.$cssId[0].'"' : '');
 

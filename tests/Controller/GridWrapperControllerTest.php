@@ -70,6 +70,15 @@ final class GridWrapperControllerTest extends TestCase
         $this->assertSame('c-wrapper my-customized-class d-custom', $template->get('wrapper_inner_class'));
     }
 
+    /** Without any column class the wrapper is full width, also when it carries visibility classes. */
+    public function testVisibilityOnlyWrapperKeepsFullWidth(): void
+    {
+        $template = null;
+        $this->render(GridWrapperStartController::class, 'frontend', serialize(['', 'd-lg-none']), ['type' => 'dma_simplegrid_wrapper_start'], $template);
+
+        $this->assertSame('col-12 d-lg-none', $template->get('wrapper_grid_class'));
+    }
+
     /**
      * @param array<string, mixed> $row
      */
