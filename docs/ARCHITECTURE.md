@@ -68,7 +68,7 @@ tl_content row
 ```
 
 The Design+ theme takes these classes from `simple_grid_classes()` for every
-content element (its ADR-36); its older macros that parsed the fields themselves
+content element (its ADR-40); its older macros that parsed the fields themselves
 are deprecated there. Hidden = `d-none` (xs) / `d-{bp}-none` (ADR-010); the grid
 view additionally reads Design+'s `u-hidden@{bp}-up/-down` (ADR-011).
 

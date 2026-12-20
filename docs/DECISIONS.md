@@ -108,7 +108,7 @@ already said so, but the edit preview hid only the one breakpoint. Edit preview
 Whether a theme actually ships CSS for `d-{bp}-none` is the theme's business.
 On xs the class is plain `d-none` — Bootstrap 4 has no `d-xs-none` (until 2.1.0
 the plugin emitted that, so "hidden" on xs never took effect). Design+ ships the
-CSS and uses this bundle's classes since its ADR-36.
+CSS and uses this bundle's classes since its ADR-40.
 
 ## ADR-011 · The grid view also reads Design+'s `u-hidden@{bp}-up/-down`
 
