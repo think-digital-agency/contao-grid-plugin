@@ -1,0 +1,206 @@
+/* Contao Grid Plugin — grid view of the back-end element list.
+ *
+ * Everything is scoped to ul.tdg-grid: with the toggle off, nothing here
+ * applies and the list looks exactly like Contao's own (only the toolbar is
+ * added). Values per row come from grid-view.js as --tdg-span-{bp} /
+ * --tdg-off-{bp} and data-tdg-* attributes; a row without them is 12/12.
+ */
+
+.tdg-toolbar {
+    --tdg-accent: #0594ff;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    margin: 0 0 10px;
+}
+
+.tdg-toolbar__group {
+    display: inline-flex;
+    border: 1px solid var(--form-border, rgba(125, 125, 125, .38));
+    border-radius: var(--border-radius, 4px);
+    overflow: hidden;
+}
+
+.tdg-toolbar button {
+    appearance: none;
+    margin: 0;
+    padding: 4px 10px;
+    border: 0;
+    border-right: 1px solid var(--form-border, rgba(125, 125, 125, .38));
+    background: transparent;
+    color: var(--text, inherit);
+    font: inherit;
+    font-size: .75rem;
+    line-height: 1.4;
+    cursor: pointer;
+}
+
+.tdg-toolbar button:last-child {
+    border-right: 0;
+}
+
+.tdg-toolbar button:hover {
+    background: rgba(125, 125, 125, .14);
+}
+
+.tdg-toolbar button[aria-pressed="true"] {
+    background: var(--tdg-accent);
+    color: #fff;
+}
+
+.tdg-toolbar button:focus-visible {
+    outline: 2px solid var(--tdg-accent);
+    outline-offset: -2px;
+}
+
+.tdg-toolbar__bp {
+    display: none;
+}
+
+.tdg-toolbar.is-grid .tdg-toolbar__bp {
+    display: inline-flex;
+}
+
+/* --- layout -------------------------------------------------------------- */
+
+ul.tdg-grid {
+    --tdg-gap: 8px;
+    --tdg-accent: #0594ff;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--tdg-gap);
+    align-items: flex-start;
+}
+
+ul.tdg-grid > li {
+    --tdg-span: 12;
+    --tdg-off: 0;
+    flex: 0 0 calc((100% + var(--tdg-gap)) * var(--tdg-span) / 12 - var(--tdg-gap));
+    margin-left: calc((100% + var(--tdg-gap)) * var(--tdg-off) / 12);
+    min-width: 0;
+    position: relative;
+    container-type: inline-size;
+    container-name: tdg-card;
+}
+
+ul.tdg-bp-xs > li { --tdg-span: var(--tdg-span-xs, 12); --tdg-off: var(--tdg-off-xs, 0); }
+ul.tdg-bp-sm > li { --tdg-span: var(--tdg-span-sm, 12); --tdg-off: var(--tdg-off-sm, 0); }
+ul.tdg-bp-md > li { --tdg-span: var(--tdg-span-md, 12); --tdg-off: var(--tdg-off-md, 0); }
+ul.tdg-bp-lg > li { --tdg-span: var(--tdg-span-lg, 12); --tdg-off: var(--tdg-off-lg, 0); }
+ul.tdg-bp-xl > li { --tdg-span: var(--tdg-span-xl, 12); --tdg-off: var(--tdg-off-xl, 0); }
+
+/* The cards fill their cell: Contao's own indentation would shift them out. */
+ul.tdg-grid > li > .tl_content {
+    margin-left: 0;
+    margin-right: 0;
+    height: 100%;
+    box-sizing: border-box;
+}
+
+/* Elements between a wrapper start/stop: marked by an edge, not an indent. */
+ul.tdg-grid > li > .tl_content.indent {
+    padding-left: 0;
+    border-left: 3px solid var(--tdg-accent);
+}
+
+/* --- width badge ----------------------------------------------------------- */
+
+ul.tdg-grid > li::after {
+    position: absolute;
+    top: 4px;
+    right: 6px;
+    z-index: 1;
+    padding: 0 5px;
+    border-radius: 3px;
+    background: rgba(125, 125, 125, .16);
+    color: var(--text, inherit);
+    font-size: .625rem;
+    line-height: 1.5;
+    pointer-events: none;
+    white-space: nowrap;
+}
+
+ul.tdg-bp-xs > li::after { content: attr(data-tdg-label-xs); }
+ul.tdg-bp-sm > li::after { content: attr(data-tdg-label-sm); }
+ul.tdg-bp-md > li::after { content: attr(data-tdg-label-md); }
+ul.tdg-bp-lg > li::after { content: attr(data-tdg-label-lg); }
+ul.tdg-bp-xl > li::after { content: attr(data-tdg-label-xl); }
+
+/* The badge would overlap the operation buttons on full-width rows. */
+ul.tdg-grid > li[data-tdg-wrapper]::after {
+    content: none;
+}
+
+/* --- wrappers: thin full-width bars ---------------------------------------- */
+
+ul.tdg-grid > li[data-tdg-wrapper] {
+    --tdg-span: 12 !important;
+    --tdg-off: 0 !important;
+}
+
+ul.tdg-grid > li[data-tdg-wrapper] .cte_content {
+    display: none;
+}
+
+ul.tdg-grid > li[data-tdg-wrapper] > .tl_content {
+    background-image: linear-gradient(90deg, rgba(5, 148, 255, .10), transparent 60%);
+}
+
+/* --- hidden on the active breakpoint: hatched mini card -------------------- */
+
+ul.tdg-bp-xs > li[data-tdg-hidden~="xs"],
+ul.tdg-bp-sm > li[data-tdg-hidden~="sm"],
+ul.tdg-bp-md > li[data-tdg-hidden~="md"],
+ul.tdg-bp-lg > li[data-tdg-hidden~="lg"],
+ul.tdg-bp-xl > li[data-tdg-hidden~="xl"] {
+    --tdg-span: 2;
+    --tdg-off: 0;
+    min-width: 140px;
+    opacity: .75;
+}
+
+ul.tdg-bp-xs > li[data-tdg-hidden~="xs"] > .tl_content,
+ul.tdg-bp-sm > li[data-tdg-hidden~="sm"] > .tl_content,
+ul.tdg-bp-md > li[data-tdg-hidden~="md"] > .tl_content,
+ul.tdg-bp-lg > li[data-tdg-hidden~="lg"] > .tl_content,
+ul.tdg-bp-xl > li[data-tdg-hidden~="xl"] > .tl_content {
+    background-image: repeating-linear-gradient(135deg, rgba(125, 125, 125, .16) 0 6px, transparent 6px 12px);
+}
+
+ul.tdg-bp-xs > li[data-tdg-hidden~="xs"] .cte_content,
+ul.tdg-bp-sm > li[data-tdg-hidden~="sm"] .cte_content,
+ul.tdg-bp-md > li[data-tdg-hidden~="md"] .cte_content,
+ul.tdg-bp-lg > li[data-tdg-hidden~="lg"] .cte_content,
+ul.tdg-bp-xl > li[data-tdg-hidden~="xl"] .cte_content {
+    display: none;
+}
+
+/* --- compact card for narrow cells ---------------------------------------- */
+
+@container tdg-card (max-width: 240px) {
+    .cte_content {
+        display: none;
+    }
+
+    .cte_type {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    .tl_content_right .operations > ul > li:not(.operations-menu-container) {
+        display: none;
+    }
+
+    .tl_content_right .operations-menu-container.is-hidden {
+        display: revert;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    ul.tdg-grid > li,
+    .tdg-toolbar button {
+        transition: none;
+    }
+}
