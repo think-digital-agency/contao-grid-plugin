@@ -98,9 +98,20 @@ ul.tdg-grid > li > .tl_content {
     box-sizing: border-box;
 }
 
-/* Elements between a wrapper start/stop: marked by an edge, not an indent. */
+/* Elements between a wrapper start/stop: marked by an edge on the card, not
+   an indent. Contao draws the wrapper's children as one shaded panel (15px
+   padding on top, 15px more under the last child); split into grid cells that
+   panel only leaves edges of different heights, so it is reset here. Contao
+   also drops the children's top margin; the width badge sits in it, so it is
+   given back (18px, Contao's margin above every other card). */
 ul.tdg-grid > li > .tl_content.indent {
-    padding-left: 0;
+    margin-top: 18px;
+    padding: 0;
+    border-width: 0;
+    background: none;
+}
+
+ul.tdg-grid > li > .tl_content.indent > .inside {
     border-left: 3px solid var(--tdg-accent);
 }
 
