@@ -8,3 +8,12 @@ $GLOBALS['TL_LANG']['CTE']['dma_simplegrid_wrapper_stop'] = ['Grid: Wrapper Stop
 
 $GLOBALS['TL_LANG']['MSC']['dma_simplegrid_hidden'] = 'Versteckt';
 $GLOBALS['TL_LANG']['MSC']['dma_simplegrid_reset'] = 'zurücksetzen';
+
+// Back-end grid view of the element list (grid-view.js).
+$GLOBALS['TL_LANG']['MSC']['tdg_grid'] = [
+    'list' => 'Liste',
+    'grid' => 'Grid',
+    'toolbar' => 'Ansicht der Elementliste',
+    'hiddenFrom' => 'ausgeblendet ab %s',
+    'bp' => ['xs' => 'alle Größen', 'sm' => 'ab 576 px', 'md' => 'ab 768 px', 'lg' => 'ab 992 px', 'xl' => 'ab 1200 px'],
+];

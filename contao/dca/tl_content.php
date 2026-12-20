@@ -5,13 +5,16 @@ declare(strict_types=1);
 use Contao\ArrayUtil;
 
 /*
- * Grey grid-class hint in the element list. The button_callback is wired via
+ * Grid layout marker + grey grid-class hint in the element list. The button_callback is wired via
  * #[AsCallback] on ContentPaletteListener.
  */
 $GLOBALS['TL_DCA']['tl_content']['list']['operations'] ??= [];
 ArrayUtil::arrayInsert($GLOBALS['TL_DCA']['tl_content']['list']['operations'], 0, [
     'grid_info' => [
         'label' => &$GLOBALS['TL_LANG']['tl_content']['grid_info'],
+        // Must be primary: Contao 5.5+/6 renders non-primary HTML operations
+        // only inside the ⋯ menu, and there only if they hold a link/button.
+        'primary' => true,
     ],
 ]);
 
