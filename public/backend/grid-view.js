@@ -213,7 +213,13 @@
         var modes = document.createElement('div');
         modes.className = 'tdg-toolbar__group';
         MODES.forEach(function (m) {
-            modes.appendChild(button({ 'data-tdg-mode': m }, t[m] || FALLBACK_I18N[m]));
+            var b = button({ 'data-tdg-mode': m }, t[m] || FALLBACK_I18N[m]);
+            // Contao's own layout icons (server-rendered by BackendIcons,
+            // light and dark variant), in front of the label.
+            if (t.icons && typeof t.icons[m] === 'string') {
+                b.insertAdjacentHTML('afterbegin', t.icons[m]);
+            }
+            modes.appendChild(b);
         });
 
         var bps = document.createElement('div');
@@ -265,6 +271,7 @@
                     ? list.querySelectorAll(':scope > li[data-tdg-hidden~="' + state.bp + '"]').length
                     : 0;
                 notice.textContent = hiddenNotice(count, state.bp, i18n);
+                notice.title = notice.textContent;
             }
         });
     }

@@ -6,60 +6,90 @@
  * --tdg-off-{bp} and data-tdg-* attributes; a row without them is 12/12.
  */
 
+/* The toolbar follows Contao's own form controls: its border, radius and
+   background variables, Contao's layout icons (3rw / 3cl), and for the
+   pressed button the grey of the active navigation item. It has the same
+   height in list and grid mode, and no bottom margin: the first card's own
+   top margin is the gap in both modes, so switching does not move the list
+   (ADR-017). */
 .tdg-toolbar {
-    --tdg-accent: #0594ff;
     display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
+    flex-wrap: nowrap;
+    gap: 10px;
     align-items: center;
-    margin: 0 0 10px;
+    margin: 0;
 }
 
 .tdg-toolbar__group {
     display: inline-flex;
-    border: 1px solid var(--form-border, rgba(125, 125, 125, .38));
-    border-radius: var(--border-radius, 4px);
+    flex: none;
+    border: 1px solid var(--form-border, #bbbbbd);
+    border-radius: var(--border-radius, .375rem);
+    background: var(--form-bg, #fff);
     overflow: hidden;
 }
 
 .tdg-toolbar button {
     appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
     margin: 0;
-    padding: 4px 10px;
+    padding: 0 10px;
     border: 0;
-    border-right: 1px solid var(--form-border, rgba(125, 125, 125, .38));
+    border-right: 1px solid var(--form-border, #bbbbbd);
     background: transparent;
     color: var(--text, inherit);
     font: inherit;
-    font-size: .75rem;
-    line-height: 1.4;
+    font-size: .8125rem;
+    line-height: 1;
     cursor: pointer;
+    transition: background .2s ease;
 }
 
 .tdg-toolbar button:last-child {
     border-right: 0;
 }
 
+.tdg-toolbar button img {
+    width: 16px;
+    height: 16px;
+}
+
 .tdg-toolbar button:hover {
-    background: rgba(125, 125, 125, .14);
+    background: var(--form-bg-hover, #f9f9fb);
 }
 
 .tdg-toolbar button[aria-pressed="true"] {
-    background: var(--tdg-accent);
-    color: #fff;
+    background: var(--nav-bg-hover, #eaeaec);
+    font-weight: 600;
 }
 
 .tdg-toolbar button:focus-visible {
-    outline: 2px solid var(--tdg-accent);
+    outline: 2px solid var(--blue, #006494);
     outline-offset: -2px;
 }
 
-.tdg-toolbar__bp {
-    display: none;
+.tdg-toolbar__bp button {
+    min-width: 34px;
+    justify-content: center;
 }
 
-.tdg-toolbar.is-grid .tdg-toolbar__bp {
-    display: inline-flex;
+/* In list mode the breakpoints and the notice keep their place (invisible),
+   so the toolbar is as high as in grid mode. */
+.tdg-toolbar:not(.is-grid) :is(.tdg-toolbar__bp, .tdg-toolbar__notice) {
+    visibility: hidden;
+}
+
+.tdg-toolbar__notice {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: .75rem;
+    color: var(--gray, #747476);
 }
 
 /* --- layout -------------------------------------------------------------- */
@@ -343,15 +373,6 @@ ul.tdg-bp-xl > li.tdg-flip[data-tdg-hidden~="xl"] > .tl_content,
 ul.tdg-bp-xl > li.tdg-flip[data-tdg-hidden~="xl"]:is(:hover, :focus-within)::after {
     left: auto;
     right: var(--tdg-gap);
-}
-
-.tdg-toolbar__notice {
-    font-size: .75rem;
-    color: var(--text-light, #777);
-}
-
-.tdg-toolbar:not(.is-grid) .tdg-toolbar__notice {
-    display: none;
 }
 
 /* --- compact card for narrow cells ---------------------------------------- */

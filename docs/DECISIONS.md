@@ -225,3 +225,31 @@ so a class left from another breakpoint cannot move a visible card.
 Acceptance checks 11 (no head or preview wider than its card, every breakpoint)
 and 12 (hovering a row's last card keeps it in place) cover both; the seed has
 an element with a long class hint.
+
+## ADR-017 · Toolbar in Contao's own look; switching keeps the list in place
+
+Two points from testing 2.1.0 before its release:
+
+- **Switching list → grid moved the first card down** (10px, 34px with hidden
+  elements). In the list the first card's 18px top margin collapsed with the
+  toolbar's 10px bottom margin; in the grid the list is a flex container and
+  margins no longer collapse (18 + 10). On top of that, the hidden-elements
+  notice existed in grid mode only and wrapped to a second toolbar line. Now
+  the toolbar has no bottom margin, so the card's own 18px is the gap in both
+  modes; breakpoints and notice keep their place invisibly in list mode
+  (`visibility: hidden`), and the notice stays on one line, cut with an
+  ellipsis (full text as its title).
+- **The toolbar looked foreign** (own blue, own metrics). It now uses Contao's
+  form variables (`--form-border`, `--form-bg`, `--form-bg-hover`,
+  `--border-radius`), the active navigation item's grey (`--nav-bg-hover`) for
+  the pressed button, and Contao's own layout icons `3rw` / `3cl` for list and
+  grid, rendered by `Image::getHtml()` with their dark variant (via the small
+  `BackendIcons` service, so the list listener stays unit-testable). Every
+  value falls back to Contao 6's light default, so Contao 5.3 looks the same.
+
+Considered and left out for now: moving the list/grid switch into Contao's
+global operations ("Zurück · Neu · Mehrere bearbeiten"). That would look most
+native, but its markup differs between 5.3 and 6 and the breakpoint switch
+would need a second place anyway.
+
+Acceptance check 13: the first card's top is the same in list and grid.

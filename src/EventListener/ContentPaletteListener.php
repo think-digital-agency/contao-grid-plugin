@@ -11,6 +11,7 @@ use Contao\DataContainer;
 use Contao\Input;
 use Contao\StringUtil;
 use Symfony\Contracts\Service\ResetInterface;
+use ThinkDigital\ContaoGridPlugin\Backend\BackendIcons;
 use ThinkDigital\ContaoGridPlugin\Grid\GridClasses;
 use ThinkDigital\ContaoGridPlugin\Grid\GridLayout;
 
@@ -34,6 +35,7 @@ class ContentPaletteListener implements ResetInterface
     public function __construct(
         private readonly GridClasses $gridClasses,
         private readonly GridLayout $gridLayout,
+        private readonly ?BackendIcons $icons = null,
     ) {
     }
 
@@ -69,6 +71,23 @@ class ContentPaletteListener implements ResetInterface
      *
      * @param array<string, mixed> $row
      */
+    /**
+     * Toolbar labels plus Contao's layout icons for its list/grid buttons
+     * (3rw = three rows, 3cl = three columns; both in Contao 5.3 and 6).
+     *
+     * @return array<string, mixed>
+     */
+    private function toolbarPayload(): array
+    {
+        $payload = (array) ($GLOBALS['TL_LANG']['MSC']['tdg_grid'] ?? []);
+
+        if (null !== $this->icons) {
+            $payload['icons'] = ['list' => $this->icons->html('3rw.svg'), 'grid' => $this->icons->html('3cl.svg')];
+        }
+
+        return $payload;
+    }
+
     #[AsCallback(table: 'tl_content', target: 'list.operations.grid_info.button_callback')]
     public function gridInfoButton(array $row): string
     {
@@ -84,7 +103,7 @@ class ContentPaletteListener implements ResetInterface
             $i18n = sprintf(
                 ' data-tdg-i18n="%s"',
                 htmlspecialchars(
-                    json_encode($GLOBALS['TL_LANG']['MSC']['tdg_grid'] ?? [], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE),
+                    json_encode($this->toolbarPayload(), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE),
                     ENT_QUOTES | ENT_SUBSTITUTE,
                     'UTF-8',
                 ),

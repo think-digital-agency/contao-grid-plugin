@@ -19,6 +19,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   classes for one breakpoint resolve as in Bootstrap's stylesheet (ADR-013).
   A card's head shrinks with its cell: a long class hint is cut with an
   ellipsis instead of running into the next card (ADR-016).
+  The toolbar uses Contao's own form styles and layout icons (light and dark),
+  and switching between list and grid keeps the list in place (ADR-017).
 - The edit preview reads the CSS class field as well (Bootstrap grid and
   display classes, `u-hidden@…`) and follows it while typing (ADR-014).
 - Grid view tested on Contao 5.3: compact cards there keep edit and the drag

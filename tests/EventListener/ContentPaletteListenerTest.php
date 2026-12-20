@@ -6,6 +6,7 @@ namespace ThinkDigital\ContaoGridPlugin\Tests\EventListener;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Contracts\Service\ResetInterface;
+use ThinkDigital\ContaoGridPlugin\Backend\BackendIcons;
 use ThinkDigital\ContaoGridPlugin\EventListener\ContentPaletteListener;
 use ThinkDigital\ContaoGridPlugin\Grid\GridClasses;
 use ThinkDigital\ContaoGridPlugin\Grid\GridLayout;
@@ -109,6 +110,21 @@ final class ContentPaletteListenerTest extends TestCase
         $this->assertSame(1, preg_match('/data-tdg-i18n="([^"]+)"/', $html, $m));
         $i18n = json_decode(html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5, 'UTF-8'), true, 512, JSON_THROW_ON_ERROR);
         $this->assertSame('Raster &quot;neu&quot; & "mehr"', $i18n['grid']);
+    }
+
+    public function testToolbarIconsRideOnTheI18nPayload(): void
+    {
+        $icons = new class() extends BackendIcons {
+            public function html(string $name): string
+            {
+                return '<img src="'.$name.'">';
+            }
+        };
+        $html = (new ContentPaletteListener(new GridClasses(), new GridLayout(), $icons))->gridInfoButton(['id' => 1, 'type' => 'text']);
+
+        $this->assertSame(1, preg_match('/data-tdg-i18n="([^"]+)"/', $html, $m));
+        $i18n = json_decode(html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5, 'UTF-8'), true, 512, JSON_THROW_ON_ERROR);
+        $this->assertSame(['list' => '<img src="3rw.svg">', 'grid' => '<img src="3cl.svg">'], $i18n['icons']);
     }
 
     private function listener(): ContentPaletteListener

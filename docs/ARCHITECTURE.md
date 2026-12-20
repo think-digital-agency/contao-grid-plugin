@@ -29,6 +29,7 @@ contao-grid-plugin-bundle/
     │   ├── GridClasses.php              row -> "col-* offset-*"  (service)
     │   └── GridLayout.php               row -> effective span/offset/hidden per bp (service)
     ├── Twig/GridClassesExtension.php    simple_grid_classes()
+    ├── Backend/BackendIcons.php         Contao icons as HTML for the grid-view toolbar (service)
     ├── EventListener/
     │   ├── ParseTemplateListener.php    #[AsHook('parseTemplate')]
     │   ├── ContentPaletteListener.php   #[AsCallback] config.onload + config.onsubmit

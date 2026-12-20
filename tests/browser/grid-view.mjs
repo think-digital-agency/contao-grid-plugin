@@ -341,6 +341,18 @@ await setBp('lg');
     check('12 hover on the last card of a row keeps it in place', before === after, `${before} → ${after}`);
 }
 
+// 13 — switching list ↔ grid keeps the first card where it is
+{
+    const top = () => page.locator('ul.tdg-list > li').first().evaluate((el) => el.querySelector('.tl_content').getBoundingClientRect().top);
+    await setMode('list');
+    await page.waitForTimeout(300);
+    const list = await top();
+    await setMode('grid');
+    await page.waitForTimeout(300);
+    const grid = await top();
+    check('13 switching list → grid keeps the first card in place', Math.abs(list - grid) < 1, `${list.toFixed(1)} → ${grid.toFixed(1)}`);
+}
+
 // 9 — console
 check('9 no JavaScript errors from this bundle', errors.length === 0, errors.join(' | '));
 [...new Set(foreignErrors)].forEach((m) => console.log(`⚠ JavaScript error outside this bundle: ${m}`));
