@@ -14,9 +14,12 @@ function row(setting) {
     return Object.fromEntries(BP.map((bp) => [bp, values[bp] || '']));
 }
 
-for (const c of cases.filter((c) => c.js)) {
+// Every case but wrappers (they have no edit preview): the preview reads the
+// CSS class field like GridLayout does, the fixture keeps both in step.
+for (const c of cases.filter((c) => !c.wrapper)) {
     test(`effective(): ${c.name}`, () => {
-        const result = effective(row(c.row.dma_simplegrid_columnsettings), row(c.row.dma_simplegrid_offsetsettings));
+        const css = (c.row.cssID && c.row.cssID[1]) || '';
+        const result = effective(row(c.row.dma_simplegrid_columnsettings), row(c.row.dma_simplegrid_offsetsettings), css);
         const actual = Object.fromEntries(result.map((e) => [e.bp, [e.span, e.off, e.hidden ? 1 : 0]]));
         assert.deepEqual(actual, c.expect);
     });

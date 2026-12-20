@@ -16,6 +16,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `d-*` display classes; badges name the hidden range (ADR-011).
   Span + offset over 12 is cut at the row's edge with an orange badge; two
   classes for one breakpoint resolve as in Bootstrap's stylesheet (ADR-013).
+- The edit preview reads the CSS class field as well (Bootstrap grid and
+  display classes, `u-hidden@…`) and follows it while typing (ADR-014).
 
 ### Fixed
 - The grey grid-class hint in the element list was not shown in Contao 5.5+ / 6

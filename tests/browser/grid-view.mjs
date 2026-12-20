@@ -279,6 +279,16 @@ await setBp('lg');
     await page.waitForSelector('.w-gs__brow');
     const hidden = await page.evaluate(() => [...document.querySelectorAll('.w-gs__brow')].map((r) => r.classList.contains('is-hidden')));
     check('10 edit preview: md, lg, xl hidden; xs, sm visible', JSON.stringify(hidden) === JSON.stringify([false, false, true, true, true]), JSON.stringify(hidden));
+
+    // The preview reads the CSS class field live, like the list's grid view
+    // (u-hidden, offsets; the plugin's own values win). Not saved.
+    if (!(await page.locator('#ctrl_cssID_1').isVisible())) {
+        // the field sits in a collapsed legend ("expert settings"): open it
+        await page.locator('fieldset', { has: page.locator('#ctrl_cssID_1') }).locator('legend').first().click();
+    }
+    await page.fill('#ctrl_cssID_1', 'u-hidden@xs-down offset-sm-3');
+    const live = await page.evaluate(() => [...document.querySelectorAll('.w-gs__brow')].map((r) => (r.classList.contains('is-hidden') ? 'x' : r.querySelector('i').textContent)));
+    check('10 edit preview follows the CSS class field as you type', live[0] === 'x' && live[1] === '3 + 6 / 12' && live[2] === 'x', JSON.stringify(live));
 }
 
 // 9 — console

@@ -16,7 +16,7 @@ contao-grid-plugin-bundle/
 ├── public/backend/                     served as bundles/contaogridplugin/backend/…
 │   ├── grid-settings.css               edit widget styles
 │   ├── grid-settings.js                edit widget: live preview + click/drag bars
-│   ├── grid-effective.js               edit widget: cascade per breakpoint (shared fixture)
+│   ├── grid-effective.js               edit widget: cascade per breakpoint incl. CSS field (shared fixture)
 │   ├── grid-view.css                   element list grid view: layout
 │   └── grid-view.js                    element list grid view: toolbar, marker → CSS vars
 └── src/

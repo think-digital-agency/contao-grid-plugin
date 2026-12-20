@@ -39,8 +39,8 @@
 
     // Effective span/offset per breakpoint after the upward cascade. Shared with
     // the PHP side via grid-effective.js (loaded first, see GridSettingsWizard).
-    function effective(cols, offs) {
-        return window.TdGrid.effective(cols, offs);
+    function effective(cols, offs, css) {
+        return window.TdGrid.effective(cols, offs, css);
     }
 
     function setSelect(container, bp, value) {
@@ -147,7 +147,14 @@
         var offs = offC ? readRow(offC) : {};
 
         updateCssHint(root, classString(cols, offs));
-        renderTracks(colC, effective(cols, offs));
+        renderTracks(colC, effective(cols, offs, cssClasses(root)));
+    }
+
+    // The CSS class field (second input of cssID): Bootstrap classes and
+    // u-hidden typed there count in the preview too, as in the list's grid view.
+    function cssClasses(root) {
+        var input = root.querySelector('#ctrl_cssID_1');
+        return input ? input.value : '';
     }
 
     function columnsWidgetFor(el) {
@@ -224,6 +231,16 @@
     document.addEventListener('change', function (e) {
         if (e.target.closest && e.target.closest('[data-td-grid]')) {
             var colC = columnsWidgetFor(e.target);
+            if (colC) {
+                render(colC);
+            }
+        }
+    });
+
+    // Typing in the CSS class field updates the preview live.
+    document.addEventListener('input', function (e) {
+        if (e.target.id === 'ctrl_cssID_1') {
+            var colC = scopeOf(e.target).querySelector('[data-td-grid][data-td-grid-kind="columns"]');
             if (colC) {
                 render(colC);
             }

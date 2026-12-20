@@ -82,7 +82,8 @@ every row takes the width it renders at on that breakpoint.
   fixes that and puts the marker in every row.
 - **One calculation:** `GridLayout` (PHP) is the source; the JS only transfers.
   The edit preview's own cascade (`grid-effective.js`) is pinned to the same
-  cases by the shared fixture `tests/Fixtures/layout-cases.json`.
+  cases by the shared fixture `tests/Fixtures/layout-cases.json` — every case,
+  CSS class field included (ADR-014).
 - **Wrappers simplified, on purpose:** wrapper start/stop/separator (every
   `TL_WRAPPERS` type) are always full width and their grid settings are
   ignored; elements inside take their width relative to the full list. Two
@@ -167,3 +168,17 @@ field. Bootstrap 4 declares `col-*` 1…12 and `offset-*` 0…11 upward and
 `d-*-none` before every visible value, so the higher number wins and any visible
 display value beats `none`. Until now the view took the first width and the last
 offset, and could show 4/12 for an element that renders at 6/12.
+
+## ADR-014 · The edit preview reads the CSS class field too
+
+The preview in the edit form showed only the plugin fields, while the list's
+grid view also reads `col-*` / `offset-*` / `d-*` / `u-hidden@…` typed into the
+CSS class field. One element, two answers — e.g. an element hidden with
+`u-hidden@md-down` looked visible in the preview.
+
+`grid-effective.js` now ports `GridLayout::fromCssField()` and its cascade; the
+preview re-renders on every keystroke in the field. That is a second copy of the
+parser, accepted because the preview must react before the form is saved (no
+round trip to PHP). It cannot drift silently: the shared fixture runs every case
+except wrappers (they have no preview) against both, so a rule changed on one
+side fails the other side's test.

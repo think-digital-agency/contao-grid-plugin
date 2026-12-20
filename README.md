@@ -81,7 +81,9 @@ Spaltenwert `hide` → `d-none` (xs) bzw. `d-{bp}-none`, Offsetwert `reset` →
 | Von Hand, Theme Design+ | `u-hidden@md-up` / `u-hidden@md-down` | ab md / bis einschließlich md |
 
 Das Theme muss CSS für die Bootstrap-Display-Klassen mitbringen (Design+ ab
-seinem ADR-36). Die Grid-Ansicht im Backend versteht alle drei Wege.
+seinem ADR-36). Die Grid-Ansicht im Backend und die Vorschau beim Bearbeiten
+eines Elements verstehen alle drei Wege; die Vorschau folgt dem CSS-Feld schon
+beim Tippen.
 
 ## Entwicklung
 
