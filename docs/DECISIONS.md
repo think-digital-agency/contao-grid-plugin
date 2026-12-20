@@ -104,6 +104,24 @@ The column value `hide` emits `d-{bp}-none`, which in Bootstrap hides from that
 breakpoint **upward**; the plugin never emits `d-{bp}-block`. The field help
 already said so, but the edit preview hid only the one breakpoint. Edit preview
 (`grid-effective.js`) and grid view (`GridLayout`) now both follow Bootstrap.
-Whether a theme actually ships CSS for `d-{bp}-none` is the theme's business:
-Design+ does not (it renders its own `col-{bp}-hide`, unstyled — tracked in its
-`BACKLOG.md`).
+Whether a theme actually ships CSS for `d-{bp}-none` is the theme's business.
+On xs the class is plain `d-none` — Bootstrap 4 has no `d-xs-none` (until 2.1.0
+the plugin emitted that, so "hidden" on xs never took effect). Design+ ships the
+CSS and uses this bundle's classes since its ADR-36.
+
+## ADR-011 · The grid view also reads Design+'s `u-hidden@{bp}-up/-down`
+
+Design+ customers hide by hand with the theme utilities `u-hidden@{bp}-up` (from
+bp upward) and `u-hidden@{bp}-down` (xs up to and including bp, Bootstrap 4's
+`media-breakpoint-down`) — 56 uses in the theme demo, against none of the plugin
+setting. A grid view that ignores them shows those elements as visible.
+
+`GridLayout` therefore reads them from the CSS class field. They are a fixed
+range, not a cascade: a breakpoint is hidden if any of them covers it, whatever
+the plugin fields or `d-*` classes say (all are `display: none !important`).
+This is a Design+ convention inside a generic bundle, accepted because it is
+read-only: a site without these classes sees no difference. The plugin never
+*emits* them — its output stays plain Bootstrap.
+
+Badges name the hidden run a breakpoint sits in: "ausgeblendet" (all sizes),
+"ab md" (to xl), "bis md" (from xs), "sm–md" (in between).

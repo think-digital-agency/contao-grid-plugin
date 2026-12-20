@@ -67,11 +67,10 @@ tl_content row
    legacy templates ($template->class)   modern fragment templates (designplus_*)
 ```
 
-The Design+ theme also has its own `_macros/grid.html.twig` that parses the same
-columns independently (for templates extending `_base.html.twig`) — it does not
-call into this bundle. Column and offset classes match on both sides; `hide`
-does not (the bundle emits `d-{bp}-none`, the theme macro `col-{bp}-hide`, see
-ADR-010).
+The Design+ theme takes these classes from `simple_grid_classes()` for every
+content element (its ADR-36); its older macros that parsed the fields themselves
+are deprecated there. Hidden = `d-none` (xs) / `d-{bp}-none` (ADR-010); the grid
+view additionally reads Design+'s `u-hidden@{bp}-up/-down` (ADR-011).
 
 ### Grid view of the element list (ADR-009)
 

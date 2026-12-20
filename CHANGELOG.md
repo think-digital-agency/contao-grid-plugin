@@ -12,6 +12,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   compact cards). Reads the plugin's column/offset settings and Bootstrap
   grid classes typed into the CSS class field. Drag & drop works in the grid.
   Wrappers are shown full width (simplified on purpose, see ADR-009).
+  Also reads the Design+ utilities `u-hidden@{bp}-up/-down` and Bootstrap
+  `d-*` display classes; badges name the hidden range (ADR-011).
 
 ### Fixed
 - The grey grid-class hint in the element list was not shown in Contao 5.5+ / 6
@@ -20,6 +22,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   wrapper start/stop previews rendered unbalanced `<div>`s.
 - The edit preview treated `hide` as "only this breakpoint"; it now hides from
   the breakpoint upward, like Bootstrap's `d-{bp}-none` and the field help.
+- "Hidden" on xs emitted `d-xs-none`, which Bootstrap does not have — it now
+  emits `d-none`, so an element hidden on xs is hidden on every size, as
+  configured. **Visible change** for such elements.
 
 ## [2.0.1] - 2026-09-05
 

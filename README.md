@@ -41,9 +41,10 @@ Breakpoint im Frontend hat:
 
 - Breite und Offset aus den Spalten-/Offset-Einstellungen, sonst aus von Hand
   eingetragenen Bootstrap-Klassen im Feld „CSS-Klasse“ (`col-md-6`,
-  `offset-lg-1`, `d-md-none`). Ohne Klasse: volle Breite.
+  `offset-lg-1`, `d-md-none`, `d-md-block`). Ohne Klasse: volle Breite.
 - Ein Badge zeigt die Breite (`6/12`, `2 + 4/12`). Ausgeblendete Elemente
-  erscheinen als schraffierte Mini-Karte („ausgeblendet ab md“).
+  erscheinen als schraffierte Mini-Karte („ausgeblendet ab md“, „bis md“,
+  „sm–md“).
 - Schmale Spalten werden zu kompakten Karten; die Aktionen liegen im ⋯-Menü.
 - Sortieren per Drag & Drop funktioniert auch im Raster.
 - Grid-Wrapper gehen bewusst immer über die volle Breite (vereinfachte
@@ -63,8 +64,19 @@ Ein festes Grid (`GridConfig`), Bootstrap-Stil:
 | xs         | `col-N`     | `offset-N`     |
 | sm/md/lg/xl| `col-{bp}-N`| `offset-{bp}-N`|
 
-Spaltenwert `hide` → `d-{bp}-none`, Offsetwert `reset` → `offset[-{bp}]-0`.
-Kein Framework-Auswahl-Dialog — bewusst genau ein Grid.
+Spaltenwert `hide` → `d-none` (xs) bzw. `d-{bp}-none`, Offsetwert `reset` →
+`offset[-{bp}]-0`. Kein Framework-Auswahl-Dialog — bewusst genau ein Grid.
+
+### Ausblenden
+
+| Weg | Klasse | Wirkung |
+|---|---|---|
+| Spalten-Einstellung „ausgeblendet“ | `d-none` / `d-{bp}-none` | ab diesem Breakpoint aufwärts |
+| Von Hand im CSS-Feld (Bootstrap) | `d-md-none`, `d-lg-block` … | wie Bootstrap |
+| Von Hand, Theme Design+ | `u-hidden@md-up` / `u-hidden@md-down` | ab md / bis einschließlich md |
+
+Das Theme muss CSS für die Bootstrap-Display-Klassen mitbringen (Design+ ab
+seinem ADR-36). Die Grid-Ansicht im Backend versteht alle drei Wege.
 
 ## Entwicklung
 
