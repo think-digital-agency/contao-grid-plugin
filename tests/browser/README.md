@@ -6,7 +6,9 @@ navigation, copy/paste, select mode, edit preview, JS errors). Unit tests
 cover the calculation (`vendor/bin/phpunit`, `node --test tests/js/*.test.mjs`);
 this script covers what only a browser shows.
 
-1. A Contao 5.3+/6 install with this bundle (e.g. the Design+ dev Docker, where
+1. A Contao 5.3+/6 install with this bundle (the script handles both: Contao 6
+   POST forms / ⋯ menu / `data-id`, Contao 5.3 links / inline operations /
+   `id="li_N"`; 59 checks on 6, 58 on 5.3 — no ⋯ button there) (e.g. the Design+ dev Docker, where
    it is the submodule `packages/contao-grid-plugin-bundle`), assets installed,
    cache warmed up.
 2. Load the test article (fixed ids 990001+, idempotent, page id 2):

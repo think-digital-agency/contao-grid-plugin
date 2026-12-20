@@ -167,10 +167,11 @@ await setBp('md');
 // 4 — drag & drop in the grid
 await setBp('lg');
 {
-    const order = () => page.evaluate(() => [...document.querySelectorAll('ul.tdg-list > li')].map((l) => l.dataset.id));
+    // Contao 6: <li data-id="N">, Contao 5.3: <li id="li_N">
+    const order = () => page.evaluate(() => [...document.querySelectorAll('ul.tdg-list > li')].map((l) => l.dataset.id || l.id.replace(/^li_/, '')));
     const before = await order();
-    const src = page.locator(`ul.tdg-list > li[data-id="${before[1]}"] .drag-handle`);
-    const dst = page.locator(`ul.tdg-list > li[data-id="${before[3]}"]`);
+    const src = page.locator('ul.tdg-list > li').nth(1).locator('.drag-handle');
+    const dst = page.locator('ul.tdg-list > li').nth(3);
     const s = await src.boundingBox();
     const d = await dst.boundingBox();
     await page.mouse.move(s.x + s.width / 2, s.y + s.height / 2);
@@ -192,28 +193,41 @@ await setBp('lg');
 {
     await setBp('lg');
     const li = page.locator('ul.tdg-list > li', { hasText: 'Kompakt lg-1 #1' }).first();
-    const state = await li.evaluate((el) => ({
-        preview: getComputedStyle(el.querySelector('.cte_content') || el).display,
-        menuVisible: !!el.querySelector('.operations-menu-container') && getComputedStyle(el.querySelector('.operations-menu-container')).display !== 'none',
-    }));
-    check('5 compact card hides the preview and shows the ⋯ menu', state.preview === 'none' && state.menuVisible, JSON.stringify(state));
-    // Guards the `display: revert` that brings Contao's ⋯ menu back in compact
-    // cards: if Contao changes that markup, narrow cards would lose every
-    // action — so the menu must really open and its edit link really work.
-    const menuButton = li.locator('.operations-menu-container > button');
-    check('5 ⋯ button is visible in the compact card', await menuButton.isVisible().catch(() => false));
-    await menuButton.click({ timeout: 3000 }).catch(() => {});
-    const edit = li.locator('.operations-menu a[href*="act=edit"]').first();
+    // Contao 6 folds the operations into a ⋯ menu; Contao 5.3 has none and
+    // shows plain links, of which a compact card keeps edit (ADR-015).
+    const hasMenu = (await li.locator('.operations-menu-container').count()) > 0;
+    const state = await li.evaluate((el) => {
+        const preview = el.querySelector('.cte_content, .cte_preview');
+        const right = el.querySelector('.tl_content_right');
+        return {
+            preview: preview ? getComputedStyle(preview).display : 'missing',
+            overflow: right ? right.scrollHeight > 40 : null,
+        };
+    });
+    check('5 compact card hides the preview, operations fit one line', state.preview === 'none' && state.overflow === false, JSON.stringify(state));
+
+    // Guards the CSS that keeps an action in compact cards: if Contao changes
+    // that markup, narrow cards would lose every action — so the edit link
+    // must really be reachable and really work.
+    let edit;
+    if (hasMenu) {
+        const menuButton = li.locator('.operations-menu-container > button');
+        check('5 ⋯ button is visible in the compact card', await menuButton.isVisible().catch(() => false));
+        await menuButton.click({ timeout: 3000 }).catch(() => {});
+        edit = li.locator('.operations-menu a[href*="act=edit"]').first();
+    } else {
+        edit = li.locator('.tl_content_right > a.edit').first();
+    }
     const editVisible = await edit.isVisible().catch(() => false);
-    check('5 ⋯ menu opens and shows a visible edit link', editVisible);
+    check(`5 ${hasMenu ? '⋯ menu opens and shows' : 'card shows'} a visible edit link`, editVisible);
     await shot(page, 'compact');
     if (editVisible) {
         await Promise.all([page.waitForURL(/act=edit/, { timeout: 10000 }).catch(() => {}), edit.click()]);
-        check('5 edit link from the ⋯ menu opens the edit form', /act=edit/.test(page.url()), page.url());
+        check('5 the edit link opens the edit form', /act=edit/.test(page.url()), page.url());
         await page.goBack();
         await page.waitForSelector('.tdg-toolbar');
     } else {
-        check('5 edit link from the ⋯ menu opens the edit form', false, 'menu did not open');
+        check('5 the edit link opens the edit form', false, 'no visible edit link');
         await page.keyboard.press('Escape');
     }
 }
@@ -231,17 +245,20 @@ await setBp('lg');
     check('6 Turbo back: one toolbar, state grid/lg kept', s.toolbars === 1 && s.grid, JSON.stringify(s));
 }
 
-// 7 — copy + paste (Contao 6: POST forms, then the list with the clipboard active)
+// 7 — copy + paste (Contao 6: POST forms, Contao 5.3: links; then the list with the clipboard active)
 {
     await openList();
     const before = await page.locator('ul.tdg-list > li').count();
-    const submitForm = (match) => page.evaluate((m) => {
-        const form = [...document.querySelectorAll('ul.tdg-list form')].find((f) => m.every((part) => f.getAttribute('action').includes(part)));
-        if (!form) return false;
-        form.requestSubmit();
+    const trigger = (match) => page.evaluate((m) => {
+        const el = [...document.querySelectorAll('ul.tdg-list form, ul.tdg-list a')].find((e) => {
+            const url = e.getAttribute('action') || e.getAttribute('href') || '';
+            return m.every((part) => url.includes(part));
+        });
+        if (!el) return false;
+        el.tagName === 'FORM' ? el.requestSubmit() : el.click();
         return true;
     }, match);
-    const copied = await submitForm(['act=paste', 'mode=copy']);
+    const copied = await trigger(['act=paste', 'mode=copy']);
     // Contao 6 redirects back to the list with the clipboard active.
     await page.waitForURL(/rt=|act=paste/);
     await page.waitForSelector('ul.tdg-list');
@@ -274,7 +291,10 @@ await setBp('lg');
 // 10 — edit widget: hide md cascades upward
 {
     await openList();
-    const id = await page.evaluate(() => [...document.querySelectorAll('ul.tdg-list > li')].find((l) => l.textContent.includes('Ausgeblendet ab md')).dataset.id);
+    const id = await page.evaluate(() => {
+        const li = [...document.querySelectorAll('ul.tdg-list > li')].find((l) => l.textContent.includes('Ausgeblendet ab md'));
+        return li.dataset.id || li.id.replace(/^li_/, '');
+    });
     await page.goto(`${BASE}/contao?do=article&table=tl_content&id=${id}&act=edit`);
     await page.waitForSelector('.w-gs__brow');
     const hidden = await page.evaluate(() => [...document.querySelectorAll('.w-gs__brow')].map((r) => r.classList.contains('is-hidden')));

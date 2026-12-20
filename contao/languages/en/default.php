@@ -3,6 +3,9 @@
 declare(strict_types=1);
 
 $GLOBALS['TL_LANG']['CTE']['grid'] = 'Grid';
+// The wrappers sit in Design+'s category (since 1.0.0); without the theme the
+// key would show raw. Design+ sets its own label, loaded after this one.
+$GLOBALS['TL_LANG']['CTE']['designplusPlugins'] ??= 'Grid';
 $GLOBALS['TL_LANG']['CTE']['dma_simplegrid_wrapper_start'] = ['Grid: wrapper start', 'Opens a grid wrapper (row).'];
 $GLOBALS['TL_LANG']['CTE']['dma_simplegrid_wrapper_stop'] = ['Grid: wrapper stop', 'Closes the grid wrapper.'];
 

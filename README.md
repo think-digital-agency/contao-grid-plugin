@@ -50,7 +50,9 @@ Breakpoint im Frontend hat:
   das Element mit Badge („ausgeblendet ab md“, „bis md“, „sm–md“). Die Toolbar
   nennt die Anzahl („2 Elemente bei md ausgeblendet – …“). Sortieren lassen sie
   sich nur in einem Breakpoint, in dem sie sichtbar sind, oder in der Liste.
-- Schmale Spalten werden zu kompakten Karten; die Aktionen liegen im ⋯-Menü.
+- Schmale Spalten werden zu kompakten Karten; die Aktionen liegen im ⋯-Menü
+  (Contao 5.3 hat keins: dort bleiben „Bearbeiten“ und der Ziehgriff, alles
+  andere in der Liste oder in einem breiteren Breakpoint).
 - Sortieren per Drag & Drop funktioniert auch im Raster.
 - Grid-Wrapper gehen bewusst immer über die volle Breite (vereinfachte
   Darstellung), die Elemente darin tragen eine farbige Kante.
@@ -98,7 +100,7 @@ Browser-Abnahme gegen ein echtes Backend: [`tests/browser/README.md`](tests/brow
 ## Voraussetzungen
 
 - PHP 8.2+
-- Contao 5.3 – 6.x
+- Contao 5.3 – 6.x (Grid-Ansicht getestet mit 5.3.56 und 6.0.9)
 
 ## Installation
 

@@ -161,7 +161,7 @@ ul.tdg-grid > li[data-tdg-wrapper] {
     --tdg-off: 0 !important;
 }
 
-ul.tdg-grid > li[data-tdg-wrapper] .cte_content {
+ul.tdg-grid > li[data-tdg-wrapper] :is(.cte_content, .cte_preview) {
     display: none;
 }
 
@@ -245,11 +245,11 @@ ul.tdg-bp-xl > li[data-tdg-hidden~="xl"]:is(:hover, :focus-within) > .tl_content
     pointer-events: auto;
 }
 
-ul.tdg-bp-xs > li[data-tdg-hidden~="xs"] .cte_content,
-ul.tdg-bp-sm > li[data-tdg-hidden~="sm"] .cte_content,
-ul.tdg-bp-md > li[data-tdg-hidden~="md"] .cte_content,
-ul.tdg-bp-lg > li[data-tdg-hidden~="lg"] .cte_content,
-ul.tdg-bp-xl > li[data-tdg-hidden~="xl"] .cte_content,
+ul.tdg-bp-xs > li[data-tdg-hidden~="xs"] :is(.cte_content, .cte_preview),
+ul.tdg-bp-sm > li[data-tdg-hidden~="sm"] :is(.cte_content, .cte_preview),
+ul.tdg-bp-md > li[data-tdg-hidden~="md"] :is(.cte_content, .cte_preview),
+ul.tdg-bp-lg > li[data-tdg-hidden~="lg"] :is(.cte_content, .cte_preview),
+ul.tdg-bp-xl > li[data-tdg-hidden~="xl"] :is(.cte_content, .cte_preview),
 ul.tdg-bp-xs > li[data-tdg-hidden~="xs"] .drag-handle,
 ul.tdg-bp-sm > li[data-tdg-hidden~="sm"] .drag-handle,
 ul.tdg-bp-md > li[data-tdg-hidden~="md"] .drag-handle,
@@ -299,7 +299,8 @@ ul.tdg-grid > li.tdg-flip[data-tdg-hidden]:is(:hover, :focus-within)::after {
 /* --- compact card for narrow cells ---------------------------------------- */
 
 @container tdg-card (max-width: 240px) {
-    .cte_content {
+    .cte_content,
+    .cte_preview {
         display: none;
     }
 
@@ -315,6 +316,14 @@ ul.tdg-grid > li.tdg-flip[data-tdg-hidden]:is(:hover, :focus-within)::after {
 
     .tl_content_right .operations-menu-container.is-hidden {
         display: revert;
+    }
+
+    /* Contao 5.3 has no ⋯ menu: its operations are plain links. A narrow card
+       keeps edit and the drag handle; the rest is in the list or at a wider
+       breakpoint (ADR-015). */
+    .tl_content_right > a:not(.edit),
+    .tl_content_right > span.tl_gray {
+        display: none;
     }
 }
 

@@ -182,3 +182,21 @@ parser, accepted because the preview must react before the form is saved (no
 round trip to PHP). It cannot drift silently: the shared fixture runs every case
 except wrappers (they have no preview) against both, so a rule changed on one
 side fails the other side's test.
+
+## ADR-015 · Contao 5.3: tested, compact cards keep edit only
+
+The bundle allowed `^5.3` while the grid view had only run on Contao 6. Run
+against a fresh 5.3.56 install, the acceptance script passed except for compact
+cards: 5.3 has no ⋯ menu, its ~10 operations are plain links that wrapped into
+three lines of a 1/12 cell, and the preview is `.cte_preview`, not
+`.cte_content`, so it stayed visible.
+
+A compact card on 5.3 now keeps the edit link and the drag handle; copy, delete
+and the rest are one click away in the list or at a wider breakpoint. Building a
+⋯ menu of our own for a version on its way out is not worth its upkeep. The CSS
+only matches 5.3's markup (`.tl_content_right > a`), Contao 6 is unaffected.
+
+Found on the way, independent of the version: the wrappers sit in Design+'s
+category `designplusPlugins` (since 1.0.0), shown as the raw key on sites
+without the theme. The bundle now labels it "Grid"; Design+ overrides that with
+its own label. The category itself stays, so Design+ users see no change.
