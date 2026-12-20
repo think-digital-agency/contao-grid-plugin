@@ -96,7 +96,7 @@
 
 ul.tdg-grid {
     --tdg-gap: 8px;
-    --tdg-accent: #0594ff;
+    --tdg-accent: var(--blue, #006494); /* Contao's own blue, light and dark (ADR-017) */
     display: flex;
     flex-wrap: wrap;
     gap: var(--tdg-gap);
@@ -134,7 +134,7 @@ ul.tdg-grid > li > .tl_content {
    operations keep their icons, the class hint is cut with an ellipsis (its full
    text stays in the badge and the list view), the preview wraps (ADR-016). */
 ul.tdg-grid > li > .tl_content > .inside {
-    grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+    grid-template-columns: fit-content(60%) minmax(0, 1fr);
 }
 
 ul.tdg-grid > li > .tl_content > .inside > * {
@@ -142,6 +142,7 @@ ul.tdg-grid > li > .tl_content > .inside > * {
 }
 
 ul.tdg-grid > li .tl_content_right {
+    box-sizing: border-box; /* Contao pads it: content-box would outgrow its column */
     justify-self: end;
     max-width: 100%;
     min-width: 0;
@@ -224,7 +225,7 @@ ul.tdg-bp-sm > li[data-tdg-over~="sm"]::after,
 ul.tdg-bp-md > li[data-tdg-over~="md"]::after,
 ul.tdg-bp-lg > li[data-tdg-over~="lg"]::after,
 ul.tdg-bp-xl > li[data-tdg-over~="xl"]::after {
-    background: #f59e0b;
+    background: var(--orange, #e67300);
     color: #fff;
 }
 
@@ -245,7 +246,7 @@ ul.tdg-grid > li[data-tdg-wrapper] :is(.cte_content, .cte_preview) {
 }
 
 ul.tdg-grid > li[data-tdg-wrapper] > .tl_content {
-    background-image: linear-gradient(90deg, rgba(5, 148, 255, .10), transparent 60%);
+    background-image: linear-gradient(90deg, color-mix(in srgb, var(--tdg-accent) 10%, transparent), transparent 60%);
 }
 
 /* --- hidden on the active breakpoint: a marker in the gap ------------------
@@ -382,6 +383,13 @@ ul.tdg-bp-xl > li.tdg-flip[data-tdg-hidden~="xl"]:is(:hover, :focus-within)::aft
        keep their width, the type label gives way. */
     ul.tdg-grid > li > .tl_content > .inside {
         grid-template-columns: minmax(0, 1fr) max-content;
+    }
+
+    /* Contao's 10px side padding of both head parts takes a third of a
+       1/12 cell; the compact head halves it. */
+    ul.tdg-grid > li > .tl_content > .inside > :is(.cte_type, .tl_content_right) {
+        padding-left: 5px;
+        padding-right: 5px;
     }
 
     .cte_content,

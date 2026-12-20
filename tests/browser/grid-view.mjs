@@ -326,6 +326,18 @@ await setBp('lg');
             })
             .filter((x) => x.by > 1), bp);
         check(`11 ${bp}: no card's header or preview runs out of the card`, over.length === 0, JSON.stringify(over.slice(0, 3)));
+        const overlap = await page.evaluate((b) => [...document.querySelectorAll('ul.tdg-list > li')]
+            .filter((li) => !(li.getAttribute('data-tdg-hidden') || '').split(' ').includes(b))
+            .map((li) => {
+                const type = li.querySelector('.cte_type');
+                const right = li.querySelector('.tl_content_right');
+                if (!type || !right || getComputedStyle(type).display === 'none') {
+                    return null;
+                }
+                return { name: li.textContent.replace(/\s+/g, ' ').trim().slice(0, 30), by: Math.round(type.getBoundingClientRect().right - right.getBoundingClientRect().left) };
+            })
+            .filter((x) => x && x.by > 1), bp);
+        check(`11 ${bp}: operations never cover the type label`, overlap.length === 0, JSON.stringify(overlap.slice(0, 3)));
     }
 }
 

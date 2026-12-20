@@ -212,7 +212,7 @@ too-wide grid. A second bug: the popover flip near the right edge
 also set, empty, on visible elements — so hovering the last card of a row
 moved it 8px left, onto the card before it.
 
-In the grid view the head's columns are `minmax(0, max-content) minmax(0, 1fr)`:
+In the grid view the head's columns are `fit-content(60%) minmax(0, 1fr)`:
 the type label keeps its width, the operations keep their icons, the class hint
 is cut with an ellipsis (the list view shows it in full), the type label too when even that does not fit. A compact card
 swaps the weights (`minmax(0, 1fr) max-content`): its operations are just
@@ -253,3 +253,14 @@ native, but its markup differs between 5.3 and 6 and the breakpoint switch
 would need a second place anyway.
 
 Acceptance check 13: the first card's top is the same in list and grid.
+
+With the toolbar, the grid view's own blue (`#0594ff`) gave way to Contao's
+`--blue` (wrapper edges, their tint, the hidden marker on hover) and the
+over-12 badge to Contao's `--orange`; both change with Contao's dark mode.
+The type label in a card head keeps up to 60% of the head
+(`fit-content(60%)`), so a long class hint is cut before the label is. The
+operations part is `box-sizing: border-box`: Contao pads it by 10px a side,
+and as content-box it outgrew its column and covered the label by 21px. A
+compact card halves both parts' side padding, which is what lets a 1/12 cell
+(~42px next to an open Live Preview) show drag handle and ⋯ side by side.
+Check 11 now also asserts that the operations never cover the type label.
