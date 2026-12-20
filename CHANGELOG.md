@@ -3,6 +3,24 @@
 All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2.1.0] - unreleased
+
+### Added
+- Grid view of the back-end element list: an opt-in toggle `List | Grid` with
+  a breakpoint switch `xs…xl` shows every element in the width it renders at
+  (offsets as space, hidden elements as hatched mini cards, narrow cells as
+  compact cards). Reads the plugin's column/offset settings and Bootstrap
+  grid classes typed into the CSS class field. Drag & drop works in the grid.
+  Wrappers are shown full width (simplified on purpose, see ADR-009).
+
+### Fixed
+- The grey grid-class hint in the element list was not shown in Contao 5.5+ / 6
+  (the operation was not marked `primary`).
+- Grid wrappers broke the element list (and its sorting) in the back end: the
+  wrapper start/stop previews rendered unbalanced `<div>`s.
+- The edit preview treated `hide` as "only this breakpoint"; it now hides from
+  the breakpoint upward, like Bootstrap's `d-{bp}-none` and the field help.
+
 ## [2.0.1] - 2026-09-05
 
 ### Changed

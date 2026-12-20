@@ -61,3 +61,49 @@ solution (see ADR-001) — a first public release numbered 1.0.0 would suggest
 an experimental first cut rather than a like-for-like swap at the same
 maturity level. The first published version is **2.0.0**; nothing depends on
 an earlier tag since this is the bundle's first release.
+
+## ADR-009 · Grid view of the element list via an operations marker
+
+A customer asked to *see* the configured column layout in the back end. The
+element list now has an opt-in toggle `List | Grid` plus `xs…xl`; in grid mode
+every row takes the width it renders at on that breakpoint.
+
+- **Data path:** the existing `grid_info` operation (`ContentPaletteListener::
+  gridInfoButton`) renders an invisible `<span class="tdg-marker" data-tdg=…>`
+  per row with the effective values from `GridLayout`. `grid-view.js` copies
+  them onto the row's `<li>` as CSS variables; `grid-view.css` lays the list out
+  (flex wrap, one class per breakpoint, container query for compact cards).
+  Rejected: a JSON route (extra request, flicker, own permission check) and
+  copying Contao's `parent.html.twig` (the row loop is in no block, so it would
+  be a full copy that breaks on core updates).
+- **`grid_info` is `primary`.** Contao 5.5+/6 renders non-primary HTML
+  operations only inside the ⋯ menu, and there only if they contain a link or
+  button — the plain `<span>` hint was silently dropped. Marking it primary
+  fixes that and puts the marker in every row.
+- **One calculation:** `GridLayout` (PHP) is the source; the JS only transfers.
+  The edit preview's own cascade (`grid-effective.js`) is pinned to the same
+  cases by the shared fixture `tests/Fixtures/layout-cases.json`.
+- **Wrappers simplified, on purpose:** wrapper start/stop/separator (every
+  `TL_WRAPPERS` type) are always full width and their grid settings are
+  ignored; elements inside take their width relative to the full list. Two
+  wrappers side by side are *not* shown side by side — that would need a layout
+  engine that places rows on a 12-column grid, which the flat list Contao's
+  sortable needs does not allow cheaply.
+- **Sources:** plugin fields win over Bootstrap-4 classes typed into the CSS
+  class field (`cssID[1]`), per breakpoint and per kind (column / offset).
+- **State** (`tdgGrid.mode`, `tdgGrid.bp`) lives in `localStorage`, per
+  browser; default `list` / `lg`.
+- **Wrapper previews are empty in the back end.** The wrapper templates open
+  (start) and close (stop) `<div>`s; as list previews they swallowed the rows
+  after them and broke the list and its sorting after every wrapper. Both
+  controllers return an empty response in back-end scope.
+
+## ADR-010 · `hide` hides from the breakpoint upward
+
+The column value `hide` emits `d-{bp}-none`, which in Bootstrap hides from that
+breakpoint **upward**; the plugin never emits `d-{bp}-block`. The field help
+already said so, but the edit preview hid only the one breakpoint. Edit preview
+(`grid-effective.js`) and grid view (`GridLayout`) now both follow Bootstrap.
+Whether a theme actually ships CSS for `d-{bp}-none` is the theme's business:
+Design+ does not (it renders its own `col-{bp}-hide`, unstyled — tracked in its
+`BACKLOG.md`).

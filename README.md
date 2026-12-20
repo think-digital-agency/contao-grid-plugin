@@ -6,6 +6,7 @@
 Adds *column* and *offset* settings (xs–xl) to every content element and a grid
 *wrapper start / stop* pair, emitting Bootstrap-style `col-*` / `offset-*`
 classes. No MultiColumnWizard dependency, no framework picker — just one grid.
+An opt-in grid view of the element list shows the layout at each breakpoint.
 Contao 5 and 6.
 
 ```bash
@@ -31,6 +32,28 @@ bekommt *Spalten-* und *Offset-Einstellungen* (xs–xl), dazu ein *Wrapper-Paar*
 - **Wrapper `dma_simplegrid_wrapper_start` / `_stop`** — Fragment-Controller,
   über `$GLOBALS['TL_WRAPPERS']` als Start/Stop-Paar registriert.
 
+## Grid-Ansicht in der Elementliste
+
+Über der Elementliste (Artikel, News, Events, verschachtelte Elemente) steht ein
+Umschalter **Liste | Grid** mit der Breakpoint-Auswahl **xs · sm · md · lg · xl**.
+In der Grid-Ansicht steht jedes Element in der Breite, die es auf diesem
+Breakpoint im Frontend hat:
+
+- Breite und Offset aus den Spalten-/Offset-Einstellungen, sonst aus von Hand
+  eingetragenen Bootstrap-Klassen im Feld „CSS-Klasse“ (`col-md-6`,
+  `offset-lg-1`, `d-md-none`). Ohne Klasse: volle Breite.
+- Ein Badge zeigt die Breite (`6/12`, `2 + 4/12`). Ausgeblendete Elemente
+  erscheinen als schraffierte Mini-Karte („ausgeblendet ab md“).
+- Schmale Spalten werden zu kompakten Karten; die Aktionen liegen im ⋯-Menü.
+- Sortieren per Drag & Drop funktioniert auch im Raster.
+- Grid-Wrapper gehen bewusst immer über die volle Breite (vereinfachte
+  Darstellung), die Elemente darin tragen eine farbige Kante.
+
+Standard ist die Listenansicht; die Wahl merkt sich der Browser. Im
+Auswahlmodus („Mehrere bearbeiten“) ist die Grid-Ansicht aus.
+
+![Grid-Ansicht](docs/grid-view.png)
+
 ## Grid-Konfiguration
 
 Ein festes Grid (`GridConfig`), Bootstrap-Stil:
@@ -42,6 +65,16 @@ Ein festes Grid (`GridConfig`), Bootstrap-Stil:
 
 Spaltenwert `hide` → `d-{bp}-none`, Offsetwert `reset` → `offset[-{bp}]-0`.
 Kein Framework-Auswahl-Dialog — bewusst genau ein Grid.
+
+## Entwicklung
+
+```bash
+composer install
+vendor/bin/phpunit                    # Berechnung, Marker, Controller
+node --test tests/js/*.test.mjs       # Edit-Vorschau + Grid-Ansicht (Logik)
+```
+
+Browser-Abnahme gegen ein echtes Backend: [`tests/browser/README.md`](tests/browser/README.md).
 
 ## Voraussetzungen
 
