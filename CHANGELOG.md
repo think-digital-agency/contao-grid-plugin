@@ -25,6 +25,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - "Hidden" on xs emitted `d-xs-none`, which Bootstrap does not have — it now
   emits `d-none`, so an element hidden on xs is hidden on every size, as
   configured. **Visible change** for such elements.
+- The grid wrapper put Bootstrap display classes (`d-none`, `d-md-block` …, from
+  the CSS field and the plugin's own "hidden") on its inner element, so a hidden
+  wrapper left an empty column; they now go on the grid column, like `col-*`.
+  Only exact Bootstrap names move (`d-custom` stays inside). A wrapper with only
+  visibility classes and no column class stays full width (`col-12`).
 
 ## [2.0.1] - 2026-09-05
 
