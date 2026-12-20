@@ -295,6 +295,21 @@
         applyState();
     });
 
+    // A hidden element's popover opens to the left when its gap marker sits
+    // near the list's right edge (e.g. right after a full-width row).
+    function placePopover(e) {
+        var li = e.target.closest && e.target.closest('ul.tdg-grid > li[data-tdg-hidden]');
+        if (!li) {
+            return;
+        }
+        var card = li.querySelector('.tl_content');
+        var listRight = li.parentElement.getBoundingClientRect().right;
+        var width = card ? card.offsetWidth : 240;
+        li.classList.toggle('tdg-flip', li.getBoundingClientRect().left + width > listRight);
+    }
+    document.addEventListener('mouseover', placePopover);
+    document.addEventListener('focusin', placePopover);
+
     if (document.readyState !== 'loading') {
         init();
     } else {

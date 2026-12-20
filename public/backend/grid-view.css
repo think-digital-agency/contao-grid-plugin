@@ -255,6 +255,13 @@ ul.tdg-bp-xl > li[data-tdg-hidden~="xl"]:is(:hover, :focus-within)::after {
     right: auto;
 }
 
+/* Near the right edge the popover and its badge open to the left (grid-view.js). */
+ul.tdg-grid > li.tdg-flip > .tl_content,
+ul.tdg-grid > li.tdg-flip::after {
+    left: auto;
+    right: 0;
+}
+
 .tdg-toolbar__notice {
     font-size: .75rem;
     color: var(--text-light, #777);
