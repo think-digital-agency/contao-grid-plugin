@@ -10,7 +10,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   a breakpoint switch `xs…xl` shows every element in the width it renders at
   (offsets as space, hidden elements as a zero-width marker in the gap with a
   hover popover and a count in the toolbar, narrow cells as compact cards).
-  Reads the plugin's column/offset settings and Bootstrap grid classes typed into the CSS class field. Drag & drop works in the grid.
+  Reads the plugin's column/offset settings and Bootstrap grid classes typed
+  into the CSS class field. Drag & drop works in the grid.
   Wrappers are shown full width (simplified on purpose, see ADR-009).
   Also reads the Design+ utilities `u-hidden@{bp}-up/-down` and Bootstrap
   `d-*` display classes; badges name the hidden range (ADR-011).
