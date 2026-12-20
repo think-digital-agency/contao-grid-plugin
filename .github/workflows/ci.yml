@@ -83,4 +83,4 @@ jobs:
       - run: composer require --no-update "contao/core-bundle:${{ matrix.contao }}"
       - run: composer update --prefer-dist --no-interaction --no-progress --no-plugins
       - run: vendor/bin/phpunit
-      - run: node --test tests/js/
+      - run: node --test tests/js/*.test.mjs

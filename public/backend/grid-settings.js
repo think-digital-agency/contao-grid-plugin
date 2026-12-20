@@ -37,25 +37,10 @@
         return v === 'reset' ? 'offset-' + infix + '0' : 'offset-' + infix + v;
     }
 
-    // Effective span/offset per breakpoint after the upward cascade.
+    // Effective span/offset per breakpoint after the upward cascade. Shared with
+    // the PHP side via grid-effective.js (loaded first, see GridSettingsWizard).
     function effective(cols, offs) {
-        var span = 12, off = 0, out = [];
-        BP.forEach(function (bp) {
-            var cv = cols[bp], hidden = false;
-            if (cv === 'hide') {
-                hidden = true;
-            } else if (cv) {
-                span = parseInt(cv, 10);
-            }
-            var ov = offs[bp];
-            if (ov === 'reset') {
-                off = 0;
-            } else if (ov) {
-                off = parseInt(ov, 10);
-            }
-            out.push({ bp: bp, span: hidden ? 0 : span, off: off, hidden: hidden });
-        });
-        return out;
+        return window.TdGrid.effective(cols, offs);
     }
 
     function setSelect(container, bp, value) {
