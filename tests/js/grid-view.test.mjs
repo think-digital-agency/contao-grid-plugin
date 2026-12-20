@@ -93,3 +93,17 @@ test('hiddenNotice: nothing when no element is hidden, singular and plural other
     assert.equal(view.hiddenNotice(3, 'md', NOTICE_I18N), '3 Elemente bei md ausgeblendet');
     assert.match(view.hiddenNotice(2, 'sm', null), /2 .*sm/);
 });
+
+test('liAttributes clamps span + offset over 12 to the row and flags it', () => {
+    const a = view.liAttributes(view.parseMarker(marker({ md: [8, 6, 0], lg: [8, 6, 0], xl: [6, 6, 0] })), { overflow: 'über 12' });
+    assert.equal(a.style['--tdg-span-md'], '6', 'span is cut to 12 - offset');
+    assert.equal(a.style['--tdg-off-md'], '6');
+    assert.equal(a.attrs['data-tdg-label-md'], '6 + 8/12 · über 12', 'the badge keeps the configured span');
+    assert.equal(a.attrs['data-tdg-label-xl'], '6 + 6/12', 'exactly 12 is fine');
+    assert.equal(a.attrs['data-tdg-over'], 'md lg');
+});
+
+test('liAttributes sets no overflow flag when every row fits', () => {
+    const a = view.liAttributes(view.parseMarker(marker({ md: [6, 6, 0] })), I18N);
+    assert.equal(a.attrs['data-tdg-over'], undefined);
+});

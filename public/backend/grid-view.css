@@ -138,6 +138,17 @@ ul.tdg-bp-md > li::after { content: attr(data-tdg-label-md); }
 ul.tdg-bp-lg > li::after { content: attr(data-tdg-label-lg); }
 ul.tdg-bp-xl > li::after { content: attr(data-tdg-label-xl); }
 
+/* Span + offset over 12: the card is cut at the row's edge (JS), the badge
+   warns that the setting overflows the row on the site (ADR-013). */
+ul.tdg-bp-xs > li[data-tdg-over~="xs"]::after,
+ul.tdg-bp-sm > li[data-tdg-over~="sm"]::after,
+ul.tdg-bp-md > li[data-tdg-over~="md"]::after,
+ul.tdg-bp-lg > li[data-tdg-over~="lg"]::after,
+ul.tdg-bp-xl > li[data-tdg-over~="xl"]::after {
+    background: #f59e0b;
+    color: #fff;
+}
+
 /* The badge would overlap the operation buttons on full-width rows. */
 ul.tdg-grid > li[data-tdg-wrapper]::after {
     content: none;

@@ -149,3 +149,18 @@ handle is hidden); two hidden elements in a row share one gap, so their markers
 overlap.
 
 Supersedes the mini card in the spec `docs/superpowers/specs/2026-12-20-backend-grid-view-design.md`.
+
+## ADR-013 · The grid view follows Bootstrap in two edge cases
+
+**Span + offset over 12** (`col-md-8 offset-md-6`): Bootstrap puts the column on
+a row of its own and lets it run past the right edge. The view cuts the card at
+the row's edge (span shown as `12 − offset`, at least 1) and keeps the configured
+values in an orange badge: "6 + 8/12 · über 12". A card running out of the list
+looked like a bug in the plugin; the badge still says that the setting is wrong.
+
+**Two classes for one breakpoint** in the CSS class field (`col-md-4 col-md-6`):
+the class declared later in Bootstrap's stylesheet wins, not the later one in the
+field. Bootstrap 4 declares `col-*` 1…12 and `offset-*` 0…11 upward and
+`d-*-none` before every visible value, so the higher number wins and any visible
+display value beats `none`. Until now the view took the first width and the last
+offset, and could show 4/12 for an element that renders at 6/12.

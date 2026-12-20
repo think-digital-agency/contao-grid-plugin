@@ -25,6 +25,7 @@
         hiddenRange: 'hidden %s–%s',
         hiddenOne: '1 element hidden at %s – visible at another breakpoint or in the list',
         hiddenMany: '%d elements hidden at %s – visible at another breakpoint or in the list',
+        overflow: 'over 12',
         bp: { xs: 'all sizes', sm: 'from 576 px', md: 'from 768 px', lg: 'from 992 px', xl: 'from 1200 px' }
     };
 
@@ -70,22 +71,31 @@
     }
 
     function liAttributes(parsed, i18n) {
-        var style = {}, attrs = {}, hidden = [];
+        var style = {}, attrs = {}, hidden = [], over = [];
         var t = function (key) { return (i18n && i18n[key]) || FALLBACK_I18N[key]; };
 
         BP.forEach(function (bp, i) {
             var v = parsed.bp[bp];
-            style['--tdg-span-' + bp] = String(v.span);
+            // Span + offset over 12 overflows the row in Bootstrap too; the view
+            // cuts the card at the row's edge and says so in the badge (ADR-013).
+            var overflows = !v.hidden && v.span + v.off > 12;
+            style['--tdg-span-' + bp] = String(overflows ? Math.max(1, 12 - v.off) : v.span);
             style['--tdg-off-' + bp] = String(v.off);
             if (v.hidden) {
                 hidden.push(bp);
             }
+            if (overflows) {
+                over.push(bp);
+            }
             attrs['data-tdg-label-' + bp] = v.hidden
                 ? hiddenLabel(parsed, i, t)
-                : (v.off ? v.off + ' + ' : '') + v.span + '/12';
+                : (v.off ? v.off + ' + ' : '') + v.span + '/12' + (overflows ? ' · ' + t('overflow') : '');
         });
 
         attrs['data-tdg-hidden'] = hidden.join(' ');
+        if (over.length) {
+            attrs['data-tdg-over'] = over.join(' ');
+        }
         if (parsed.wrapper) {
             attrs['data-tdg-wrapper'] = '1';
         }

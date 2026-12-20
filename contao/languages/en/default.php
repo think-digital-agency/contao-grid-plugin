@@ -20,5 +20,6 @@ $GLOBALS['TL_LANG']['MSC']['tdg_grid'] = [
     'hiddenRange' => 'hidden %s–%s',
     'hiddenOne' => '1 element hidden at %s – visible at another breakpoint or in the list',
     'hiddenMany' => '%d elements hidden at %s – visible at another breakpoint or in the list',
+    'overflow' => 'over 12',
     'bp' => ['xs' => 'all sizes', 'sm' => 'from 576 px', 'md' => 'from 768 px', 'lg' => 'from 992 px', 'xl' => 'from 1200 px'],
 ];

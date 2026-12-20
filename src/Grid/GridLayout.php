@@ -172,13 +172,20 @@ final class GridLayout
         $display = [];
         $utilityHidden = [];
 
+        // Two classes for one breakpoint: Bootstrap 4 lets the one declared
+        // later in its stylesheet win, not the later one in the class list —
+        // col-/offset- run 1…12 upward, d-*-none comes before every visible
+        // value. Hence max() and "show beats hide".
         foreach (preg_split('/\s+/', trim($classes)) ?: [] as $token) {
             if (preg_match(self::COLUMN_PATTERN, $token, $m)) {
-                $columns[($m[1] ?? '') ?: 'xs'] ??= (int) $m[2];
+                $bp = ($m[1] ?? '') ?: 'xs';
+                $columns[$bp] = max($columns[$bp] ?? 0, (int) $m[2]);
             } elseif (preg_match(self::OFFSET_PATTERN, $token, $m)) {
-                $offsets[($m[1] ?? '') ?: 'xs'] = (int) $m[2];
+                $bp = ($m[1] ?? '') ?: 'xs';
+                $offsets[$bp] = max($offsets[$bp] ?? 0, (int) $m[2]);
             } elseif (preg_match(self::DISPLAY_PATTERN, $token, $m)) {
-                $display[($m[1] ?? '') ?: 'xs'] = 'none' === $m[2] ? 'hide' : 'show';
+                $bp = ($m[1] ?? '') ?: 'xs';
+                $display[$bp] = 'none' === $m[2] && 'show' !== ($display[$bp] ?? null) ? 'hide' : 'show';
             } elseif (preg_match(self::UTILITY_HIDDEN_PATTERN, $token, $m)) {
                 $at = array_search($m[1], GridConfig::BREAKPOINTS, true);
                 $range = 'up' === $m[2]

@@ -42,7 +42,9 @@ Breakpoint im Frontend hat:
 - Breite und Offset aus den Spalten-/Offset-Einstellungen, sonst aus von Hand
   eingetragenen Bootstrap-Klassen im Feld „CSS-Klasse“ (`col-md-6`,
   `offset-lg-1`, `d-md-none`, `d-md-block`). Ohne Klasse: volle Breite.
-- Ein Badge zeigt die Breite (`6/12`, `2 + 4/12`). Ausgeblendete Elemente
+- Ein Badge zeigt die Breite (`6/12`, `2 + 4/12`). Ergeben Spalte und Offset
+  mehr als 12, endet die Karte an der rechten Kante und das Badge wird orange
+  („6 + 8/12 · über 12“) – im Frontend läuft das Element rechts über. Ausgeblendete Elemente
   nehmen im Raster keinen Platz ein: Eine schraffierte Markierung in der Lücke
   zeigt, wo sie stehen, beim Überfahren (oder per Tastatur-Fokus) öffnet sich
   das Element mit Badge („ausgeblendet ab md“, „bis md“, „sm–md“). Die Toolbar
