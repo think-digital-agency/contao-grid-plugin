@@ -12,6 +12,7 @@ use Contao\StringUtil;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use ThinkDigital\ContaoGridPlugin\Grid\GridClasses;
+use ThinkDigital\ContaoGridPlugin\Grid\GridConfig;
 
 /**
  * Grid wrapper (start) — native replacement for the legacy
@@ -50,7 +51,7 @@ class GridWrapperStartController extends AbstractContentElementController
             static fn (string $c): bool => '' !== $c,
         ));
 
-        $isGrid = static fn (string $c): bool => array_filter(
+        $isGrid = static fn (string $c): bool => 1 === preg_match(GridConfig::DISPLAY_CLASS_PATTERN, $c) || array_filter(
             self::GRID_PREFIXES,
             static fn (string $p): bool => str_starts_with($c, $p),
         ) !== [];

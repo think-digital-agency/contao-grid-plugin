@@ -50,7 +50,30 @@ final class GridWrapperControllerTest extends TestCase
         $this->assertSame('<div>template</div>', $response->getContent());
     }
 
-    private function render(string $class, string $scope): Response
+    /**
+     * Bootstrap display classes belong on the outer grid column, like col-* and
+     * u-hidden: on the inner element they hide only the content and leave an
+     * empty column. Look-alikes (my-customized-class, d-custom) stay inside.
+     */
+    public function testDisplayClassesGoOnTheGridColumn(): void
+    {
+        $template = null;
+        $this->render(
+            GridWrapperStartController::class,
+            'frontend',
+            serialize(['', 'd-md-flex my-customized-class d-print-none d-custom']),
+            ['type' => 'dma_simplegrid_wrapper_start', 'dma_simplegrid_columnsettings' => serialize([['xs' => '', 'sm' => '', 'md' => '', 'lg' => '6', 'xl' => 'hide']])],
+            $template,
+        );
+
+        $this->assertSame('d-md-flex d-print-none col-lg-6 d-xl-none', $template->get('wrapper_grid_class'));
+        $this->assertSame('c-wrapper my-customized-class d-custom', $template->get('wrapper_inner_class'));
+    }
+
+    /**
+     * @param array<string, mixed> $row
+     */
+    private function render(string $class, string $scope, ?string $cssId = null, array $row = ['type' => 'text'], ?FragmentTemplate &$template = null): Response
     {
         $matcher = new ScopeMatcher(
             new AttributesRequestMatcher(['_scope' => 'backend']),
@@ -65,8 +88,9 @@ final class GridWrapperControllerTest extends TestCase
         $controller->setContainer($container);
 
         $model = $this->createMock(ContentModel::class);
-        $model->method('__get')->willReturnCallback(static fn (string $key) => 'cssID' === $key ? serialize(['', '']) : null);
-        $model->method('row')->willReturn(['type' => 'text']);
+        $cssId ??= serialize(['', '']);
+        $model->method('__get')->willReturnCallback(static fn (string $key) => 'cssID' === $key ? $cssId : null);
+        $model->method('row')->willReturn($row + ['cssID' => $cssId]);
 
         $template = new FragmentTemplate('content_element/grid_wrapper', static fn () => new Response('<div>template</div>'));
         $request = new Request([], [], ['_scope' => $scope]);
