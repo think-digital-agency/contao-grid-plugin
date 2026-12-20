@@ -125,3 +125,27 @@ read-only: a site without these classes sees no difference. The plugin never
 
 Badges name the hidden run a breakpoint sits in: "ausgeblendet" (all sizes),
 "ab md" (to xl), "bis md" (from xs), "sm–md" (in between).
+
+## ADR-012 · Hidden elements take no space in the grid view
+
+The first version drew an element hidden at the active breakpoint as a hatched
+mini card, 2/12 wide. It took space the frontend does not give it, so rows
+wrapped differently than on the site — the one thing the grid view is there to
+show.
+
+A hidden element now has zero width (the gap before it is pulled back with a
+negative margin), so the visible elements form exactly the frontend's rows. What
+remains is a hatched marker in the gap before it; on hover or keyboard focus the
+element opens as a popover with its range badge. Near the list's right edge the
+popover and badge open to the left (`li.tdg-flip`, set in JS on hover).
+
+No toggle to show hidden elements: the toolbar states the count ("2 Elemente bei
+md ausgeblendet – sichtbar in einem anderen Breakpoint oder in der Liste").
+Switching the breakpoint or the view is the way to see them — less logic, one
+truth.
+
+Costs: a hidden element cannot be dragged in the grid at that breakpoint (its
+handle is hidden); two hidden elements in a row share one gap, so their markers
+overlap.
+
+Supersedes the mini card in the spec `docs/superpowers/specs/2026-12-20-backend-grid-view-design.md`.

@@ -2,6 +2,10 @@
 
 Stand: 2026-12-20 · Bundle: `think-digital-agency/contao-grid-plugin` (2.x) · Contao 5.3 – 6.x
 
+> **Überholt durch ADR-012:** Ausgeblendete Elemente erscheinen nicht mehr als
+> Mini-Karte, sondern ohne Breite mit einer Markierung in der Lücke und einem
+> Popover; die Toolbar nennt ihre Anzahl. Die Stellen zur Mini-Karte unten gelten nicht mehr.
+
 ## Anlass und Ziel
 
 Eine Kundenanfrage (Dezember 2026): Man möchte das eingestellte Spaltenlayout im

@@ -43,8 +43,11 @@ Breakpoint im Frontend hat:
   eingetragenen Bootstrap-Klassen im Feld „CSS-Klasse“ (`col-md-6`,
   `offset-lg-1`, `d-md-none`, `d-md-block`). Ohne Klasse: volle Breite.
 - Ein Badge zeigt die Breite (`6/12`, `2 + 4/12`). Ausgeblendete Elemente
-  erscheinen als schraffierte Mini-Karte („ausgeblendet ab md“, „bis md“,
-  „sm–md“).
+  nehmen im Raster keinen Platz ein: Eine schraffierte Markierung in der Lücke
+  zeigt, wo sie stehen, beim Überfahren (oder per Tastatur-Fokus) öffnet sich
+  das Element mit Badge („ausgeblendet ab md“, „bis md“, „sm–md“). Die Toolbar
+  nennt die Anzahl („2 Elemente bei md ausgeblendet – …“). Sortieren lassen sie
+  sich nur in einem Breakpoint, in dem sie sichtbar sind, oder in der Liste.
 - Schmale Spalten werden zu kompakten Karten; die Aktionen liegen im ⋯-Menü.
 - Sortieren per Drag & Drop funktioniert auch im Raster.
 - Grid-Wrapper gehen bewusst immer über die volle Breite (vereinfachte
