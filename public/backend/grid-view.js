@@ -339,6 +339,11 @@
         if (!li) {
             return;
         }
+        var bp = /(?:^|\s)tdg-bp-(\w+)/.exec(li.parentElement.className);
+        if (!bp || (' ' + li.getAttribute('data-tdg-hidden') + ' ').indexOf(' ' + bp[1] + ' ') < 0) {
+            li.classList.remove('tdg-flip');
+            return;
+        }
         var card = li.querySelector('.tl_content');
         var listRight = li.parentElement.getBoundingClientRect().right;
         var width = card ? card.offsetWidth : 240;

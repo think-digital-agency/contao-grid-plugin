@@ -200,3 +200,28 @@ Found on the way, independent of the version: the wrappers sit in Design+'s
 category `designplusPlugins` (since 1.0.0), shown as the raw key on sites
 without the theme. The bundle now labels it "Grid"; Design+ overrides that with
 its own label. The category itself stays, so Design+ users see no change.
+
+## ADR-016 · Card heads shrink with their cell; only hidden elements flip
+
+Seen on Design+'s "Home Feature Icons" (3/12 cards at lg): Contao lays out a
+card's head as two content-sized grid columns (type label | operations + class
+hint). The hint is `white-space: nowrap`, so `col-6 col-md-4 col-lg-3` pushed
+the head past a 273px card into its neighbour, and the preview followed the
+too-wide grid. A second bug: the popover flip near the right edge
+(`.tdg-flip`, ADR-012) matched every `li[data-tdg-hidden]` — the attribute is
+also set, empty, on visible elements — so hovering the last card of a row
+moved it 8px left, onto the card before it.
+
+In the grid view the head's columns are `minmax(0, max-content) minmax(0, 1fr)`:
+the type label keeps its width, the operations keep their icons, the class hint
+is cut with an ellipsis (the list view shows it in full), the type label too when even that does not fit. A compact card
+swaps the weights (`minmax(0, 1fr) max-content`): its operations are just
+edit/⋯ and the drag handle, the label gives way. The preview wraps anywhere.
+
+The flip is set only for an element hidden at the active breakpoint, and its CSS
+is written per breakpoint (`ul.tdg-bp-lg > li.tdg-flip[data-tdg-hidden~="lg"]`),
+so a class left from another breakpoint cannot move a visible card.
+
+Acceptance checks 11 (no head or preview wider than its card, every breakpoint)
+and 12 (hovering a row's last card keeps it in place) cover both; the seed has
+an element with a long class hint.

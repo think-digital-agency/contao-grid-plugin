@@ -311,6 +311,36 @@ await setBp('lg');
     check('10 edit preview follows the CSS class field as you type', live[0] === 'x' && live[1] === '3 + 6 / 12' && live[2] === 'x', JSON.stringify(live));
 }
 
+// 11 — header fits its card (long class hint, ADR-012 follow-up)
+{
+    await openList();
+    await setMode('grid');
+    for (const bp of BPS) {
+        await setBp(bp);
+        const over = await page.evaluate((b) => [...document.querySelectorAll('ul.tdg-list > li')]
+            .filter((li) => !(li.getAttribute('data-tdg-hidden') || '').split(' ').includes(b))
+            .map((li) => {
+                const card = li.querySelector('.tl_content').getBoundingClientRect();
+                const parts = [...li.querySelectorAll('.inside > *')].map((e) => e.getBoundingClientRect().right);
+                return { name: li.textContent.replace(/\s+/g, ' ').trim().slice(0, 30), by: Math.round(Math.max(...parts) - card.right) };
+            })
+            .filter((x) => x.by > 1), bp);
+        check(`11 ${bp}: no card's header or preview runs out of the card`, over.length === 0, JSON.stringify(over.slice(0, 3)));
+    }
+}
+
+// 12 — hovering a visible card at a row's end moves nothing
+{
+    await setBp('lg');
+    const li = page.locator('ul.tdg-list > li', { hasText: 'Kompakt lg-1 #12' }).first();
+    const at = () => li.evaluate((el) => Math.round(el.querySelector('.tl_content').getBoundingClientRect().left));
+    const before = await at();
+    await li.hover();
+    await page.waitForTimeout(200);
+    const after = await at();
+    check('12 hover on the last card of a row keeps it in place', before === after, `${before} → ${after}`);
+}
+
 // 9 — console
 check('9 no JavaScript errors from this bundle', errors.length === 0, errors.join(' | '));
 [...new Set(foreignErrors)].forEach((m) => console.log(`⚠ JavaScript error outside this bundle: ${m}`));
