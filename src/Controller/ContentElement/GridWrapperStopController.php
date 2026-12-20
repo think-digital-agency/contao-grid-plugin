@@ -21,6 +21,13 @@ class GridWrapperStopController extends AbstractContentElementController
 {
     protected function getResponse(FragmentTemplate $template, ContentModel $model, Request $request): Response
     {
+        // Back-end list preview: the template opens/closes <div>s, which would
+        // swallow the following list rows and break the element list (and its
+        // sorting) after every wrapper. Contao's type label is enough there.
+        if ($this->isBackendScope($request)) {
+            return new Response('');
+        }
+
         return $template->getResponse();
     }
 }

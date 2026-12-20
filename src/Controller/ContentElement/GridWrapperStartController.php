@@ -34,6 +34,13 @@ class GridWrapperStartController extends AbstractContentElementController
 
     protected function getResponse(FragmentTemplate $template, ContentModel $model, Request $request): Response
     {
+        // Back-end list preview: the template opens/closes <div>s, which would
+        // swallow the following list rows and break the element list (and its
+        // sorting) after every wrapper. Contao's type label is enough there.
+        if ($this->isBackendScope($request)) {
+            return new Response('');
+        }
+
         $cssId = StringUtil::deserialize($model->cssID, true);
 
         // Legacy `class` = "ce_wrapper " . cssID[1], then the parseTemplate hook
