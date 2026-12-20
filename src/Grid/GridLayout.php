@@ -24,7 +24,8 @@ final class GridLayout
 
     private const OFFSET_PATTERN = '/^offset-(?:(sm|md|lg|xl)-)?(1[01]|[0-9])$/';
 
-    private const HIDE_PATTERN = '/^d-(?:(sm|md|lg|xl)-)?none$/';
+    /** d-{bp}-none hides, any other Bootstrap-4 display value shows again. */
+    private const DISPLAY_PATTERN = '/^d-(?:(sm|md|lg|xl)-)?(none|inline|inline-block|block|table|table-row|table-cell|flex|inline-flex|grid)$/';
 
     /**
      * @param array<string, mixed> $row
@@ -35,7 +36,7 @@ final class GridLayout
     {
         $wrapper = $this->isWrapper((string) ($row['type'] ?? ''));
 
-        $css = $wrapper ? [[], []] : $this->fromCssField($row['cssID'] ?? null);
+        $css = $wrapper ? [[], [], []] : $this->fromCssField($row['cssID'] ?? null);
         $columns = $wrapper ? [] : $this->pluginValues($row['dma_simplegrid_columnsettings'] ?? null, 'column') + $css[0];
         $offsets = $wrapper ? [] : $this->pluginValues($row['dma_simplegrid_offsetsettings'] ?? null, 'offset') + $css[1];
 
@@ -50,8 +51,16 @@ final class GridLayout
 
             if ('hide' === $column) {
                 $hidden = true;
-            } elseif (\is_int($column)) {
-                $span = $column;
+            } else {
+                if (\is_int($column)) {
+                    $span = $column;
+                }
+
+                // CSS-field visibility (d-{bp}-none / d-{bp}-block …); a plugin
+                // `hide` on the same breakpoint wins.
+                if (isset($css[2][$bp])) {
+                    $hidden = 'hide' === $css[2][$bp];
+                }
             }
 
             if (isset($offsets[$bp])) {
@@ -142,7 +151,7 @@ final class GridLayout
     /**
      * Bootstrap-4 grid classes typed into the CSS class field.
      *
-     * @return array{array<string, int|string>, array<string, int>}
+     * @return array{array<string, int>, array<string, int>, array<string, 'hide'|'show'>}
      */
     private function fromCssField(mixed $value): array
     {
@@ -150,22 +159,23 @@ final class GridLayout
         $classes = $cssId[1] ?? '';
 
         if (!\is_string($classes) || '' === trim($classes)) {
-            return [[], []];
+            return [[], [], []];
         }
 
         $columns = [];
         $offsets = [];
+        $display = [];
 
         foreach (preg_split('/\s+/', trim($classes)) ?: [] as $token) {
             if (preg_match(self::COLUMN_PATTERN, $token, $m)) {
                 $columns[($m[1] ?? '') ?: 'xs'] ??= (int) $m[2];
             } elseif (preg_match(self::OFFSET_PATTERN, $token, $m)) {
                 $offsets[($m[1] ?? '') ?: 'xs'] = (int) $m[2];
-            } elseif (preg_match(self::HIDE_PATTERN, $token, $m)) {
-                $columns[($m[1] ?? '') ?: 'xs'] = 'hide';
+            } elseif (preg_match(self::DISPLAY_PATTERN, $token, $m)) {
+                $display[($m[1] ?? '') ?: 'xs'] = 'none' === $m[2] ? 'hide' : 'show';
             }
         }
 
-        return [$columns, $offsets];
+        return [$columns, $offsets, $display];
     }
 }

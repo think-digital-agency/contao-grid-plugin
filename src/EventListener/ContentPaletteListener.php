@@ -77,9 +77,17 @@ class ContentPaletteListener implements ResetInterface
 
         if (!$this->i18nSent) {
             $this->i18nSent = true;
+            // Plain htmlspecialchars (double encoding on): JSON.parse must get
+            // back exactly what json_encode produced, even if a translation
+            // contains an entity. Invalid UTF-8 in a language file must not
+            // break the element list.
             $i18n = sprintf(
                 ' data-tdg-i18n="%s"',
-                StringUtil::specialchars(json_encode($GLOBALS['TL_LANG']['MSC']['tdg_grid'] ?? [], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)),
+                htmlspecialchars(
+                    json_encode($GLOBALS['TL_LANG']['MSC']['tdg_grid'] ?? [], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE),
+                    ENT_QUOTES | ENT_SUBSTITUTE,
+                    'UTF-8',
+                ),
             );
         }
 

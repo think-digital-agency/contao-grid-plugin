@@ -88,6 +88,29 @@ final class ContentPaletteListenerTest extends TestCase
         $this->assertTrue($GLOBALS['TL_DCA']['tl_content']['list']['operations']['grid_info']['primary']);
     }
 
+    public function testInvalidUtf8InTranslationsDoesNotBreakTheList(): void
+    {
+        $GLOBALS['TL_LANG']['MSC']['tdg_grid']['list'] = "Lis\xC3te";
+
+        $html = $this->listener()->gridInfoButton(['id' => 1, 'type' => 'text']);
+
+        $this->assertStringContainsString('class="tdg-marker"', $html);
+        $this->assertSame(1, preg_match('/data-tdg-i18n="([^"]+)"/', $html, $m));
+        $this->assertIsArray(json_decode(html_entity_decode($m[1], ENT_QUOTES, 'UTF-8'), true, 512, JSON_THROW_ON_ERROR));
+    }
+
+    public function testTranslationWithEntitiesSurvivesTheAttribute(): void
+    {
+        $GLOBALS['TL_LANG']['MSC']['tdg_grid']['grid'] = 'Raster &quot;neu&quot; & "mehr"';
+
+        $html = $this->listener()->gridInfoButton(['id' => 1, 'type' => 'text']);
+
+        // What the browser hands to JSON.parse: the attribute value, decoded once.
+        $this->assertSame(1, preg_match('/data-tdg-i18n="([^"]+)"/', $html, $m));
+        $i18n = json_decode(html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5, 'UTF-8'), true, 512, JSON_THROW_ON_ERROR);
+        $this->assertSame('Raster &quot;neu&quot; & "mehr"', $i18n['grid']);
+    }
+
     private function listener(): ContentPaletteListener
     {
         return new ContentPaletteListener(new GridClasses(), new GridLayout());
