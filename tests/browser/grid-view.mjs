@@ -145,7 +145,8 @@ await setBp('md');
     const inside = await page.evaluate((find) => {
         const card = eval(find).querySelector('.tl_content').getBoundingClientRect();
         const list = document.querySelector('ul.tdg-list').getBoundingClientRect();
-        return card.right <= list.right + 1 && card.left >= list.left - 1;
+        const badge = getComputedStyle(eval(find), '::after');
+        return card.right <= list.right + 1 && card.left >= list.left - 1 && badge.right !== 'auto';
     }, find);
     check('3 md: the popover stays inside the list', inside);
     await page.mouse.move(0, 0);

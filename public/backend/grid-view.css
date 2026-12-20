@@ -257,8 +257,8 @@ ul.tdg-bp-xl > li[data-tdg-hidden~="xl"]:is(:hover, :focus-within)::after {
 
 /* Near the right edge the popover and its badge open to the left (grid-view.js),
    ending where the gap marker starts. */
-ul.tdg-grid > li.tdg-flip > .tl_content,
-ul.tdg-grid > li.tdg-flip::after {
+ul.tdg-grid > li.tdg-flip[data-tdg-hidden] > .tl_content,
+ul.tdg-grid > li.tdg-flip[data-tdg-hidden]:is(:hover, :focus-within)::after {
     left: auto;
     right: var(--tdg-gap);
 }
