@@ -95,7 +95,8 @@ const spans = {
     'lg-4 offset lg-2': [12, 12, 12, 4, 4],
     'CSS-Feld col-md-3': [12, 12, 3, 3, 3],
     'Im Wrapper md-6 A': [12, 12, 6, 6, 6],
-    'md-8 offset md-6': [12, 12, 8, 8, 8],
+    // 6 + 8 > 12: cut at the row's edge, badge warns (ADR-013)
+    'md-8 offset md-6': [12, 12, 6, 6, 6],
 };
 for (const [i, bp] of BPS.entries()) {
     await setBp(bp);
@@ -115,6 +116,11 @@ await setBp('md');
     const a = r['Halb A md-6'], b = r['Halb B md-6'], o = r['md-8 offset md-6'];
     check('2 md: two md-6 elements share one row', a && b && near(a.top, b.top) && b.left > a.left);
     check('2 md: md-8 + offset 6 wraps to its own row with offset', o && near(o.left, (r._width + GAP) * 6 / 12) && o.top > a.top);
+    const over = await page.locator('ul.tdg-list > li', { hasText: 'md-8 offset md-6' }).first().evaluate((el) => {
+        const list = el.parentElement.getBoundingClientRect();
+        return { right: el.getBoundingClientRect().right - list.right, badge: getComputedStyle(el, '::after').content };
+    });
+    check('2 md: span + offset over 12 ends at the list edge, badge warns', over.right < 1 && over.badge.includes('6 + 8/12 · über 12'), JSON.stringify(over));
 }
 
 // 3 — hidden: a marker in the gap, no space taken (ADR-012)
@@ -191,11 +197,25 @@ await setBp('lg');
         menuVisible: !!el.querySelector('.operations-menu-container') && getComputedStyle(el.querySelector('.operations-menu-container')).display !== 'none',
     }));
     check('5 compact card hides the preview and shows the ⋯ menu', state.preview === 'none' && state.menuVisible, JSON.stringify(state));
-    await li.locator('.operations-menu-container > button').click();
-    const hasEdit = await li.locator('.operations-menu a[href*="act=edit"]').count();
-    check('5 ⋯ menu offers edit', hasEdit > 0);
-    await page.keyboard.press('Escape');
+    // Guards the `display: revert` that brings Contao's ⋯ menu back in compact
+    // cards: if Contao changes that markup, narrow cards would lose every
+    // action — so the menu must really open and its edit link really work.
+    const menuButton = li.locator('.operations-menu-container > button');
+    check('5 ⋯ button is visible in the compact card', await menuButton.isVisible().catch(() => false));
+    await menuButton.click({ timeout: 3000 }).catch(() => {});
+    const edit = li.locator('.operations-menu a[href*="act=edit"]').first();
+    const editVisible = await edit.isVisible().catch(() => false);
+    check('5 ⋯ menu opens and shows a visible edit link', editVisible);
     await shot(page, 'compact');
+    if (editVisible) {
+        await Promise.all([page.waitForURL(/act=edit/, { timeout: 10000 }).catch(() => {}), edit.click()]);
+        check('5 edit link from the ⋯ menu opens the edit form', /act=edit/.test(page.url()), page.url());
+        await page.goBack();
+        await page.waitForSelector('.tdg-toolbar');
+    } else {
+        check('5 edit link from the ⋯ menu opens the edit form', false, 'menu did not open');
+        await page.keyboard.press('Escape');
+    }
 }
 
 // 6 — Turbo navigation away and back
