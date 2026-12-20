@@ -32,7 +32,7 @@
         }
         var infix = bp === 'xs' ? '' : bp + '-';
         if (kind === 'columns') {
-            return v === 'hide' ? 'd-' + bp + '-none' : 'col-' + infix + v;
+            return v === 'hide' ? window.TdGrid.hideClass(bp) : 'col-' + infix + v;
         }
         return v === 'reset' ? 'offset-' + infix + '0' : 'offset-' + infix + v;
     }

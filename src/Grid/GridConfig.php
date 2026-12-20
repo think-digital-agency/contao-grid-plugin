@@ -12,7 +12,7 @@ namespace ThinkDigital\ContaoGridPlugin\Grid;
  *
  *   xs             -> col-%d      / offset-%d
  *   sm|md|lg|xl     -> col-{bp}-%d / offset-{bp}-%d
- *   column value "hide"   -> d-{bp}-none
+ *   column value "hide"   -> d-none (xs) / d-{bp}-none (Bootstrap 4 has no d-xs-none)
  *   offset value  "reset" -> offset[-{bp}]-0   (hasColumnOffsetReset)
  */
 final class GridConfig
@@ -37,6 +37,6 @@ final class GridConfig
 
     public static function hideClass(string $breakpoint): string
     {
-        return 'd-'.$breakpoint.'-none';
+        return 'xs' === $breakpoint ? 'd-none' : 'd-'.$breakpoint.'-none';
     }
 }

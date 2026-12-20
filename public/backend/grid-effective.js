@@ -30,10 +30,16 @@
         return out;
     }
 
+    // Same class GridConfig::hideClass() emits: Bootstrap 4 has no d-xs-none.
+    function hideClass(bp) {
+        return bp === 'xs' ? 'd-none' : 'd-' + bp + '-none';
+    }
+
     if (typeof module !== 'undefined' && module.exports) {
-        module.exports = { effective: effective };
+        module.exports = { effective: effective, hideClass: hideClass };
     } else {
         root.TdGrid = root.TdGrid || {};
         root.TdGrid.effective = effective;
+        root.TdGrid.hideClass = hideClass;
     }
 })(typeof window !== 'undefined' ? window : this);
