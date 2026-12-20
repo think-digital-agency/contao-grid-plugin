@@ -1,5 +1,5 @@
 -- Grid view acceptance article (tests/browser/README.md). Idempotent: fixed ids 990001+.
-DELETE FROM tl_content WHERE id BETWEEN 990001 AND 990099;
+DELETE FROM tl_content WHERE id BETWEEN 990001 AND 990099 OR (pid = 990001 AND ptable = 'tl_article');
 DELETE FROM tl_article WHERE id = 990001;
 INSERT INTO tl_article (id,pid,sorting,tstamp,title,alias,inColumn,published) VALUES (990001,2,99999,UNIX_TIMESTAMP(),'Grid-Ansicht Abnahme','grid-ansicht-abnahme','main',0);
 INSERT INTO tl_content (id,pid,ptable,sorting,tstamp,type,headline,text,cssID,dma_simplegrid_columnsettings,dma_simplegrid_offsetsettings) VALUES (990001,990001,'tl_article',128,UNIX_TIMESTAMP(),'text','a:2:{s:5:"value";s:11:"Ohne Klasse";s:4:"unit";s:2:"h3";}','<p>Ohne Klasse</p>','',NULL,NULL);
