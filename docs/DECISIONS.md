@@ -144,9 +144,12 @@ md ausgeblendet – sichtbar in einem anderen Breakpoint oder in der Liste").
 Switching the breakpoint or the view is the way to see them — less logic, one
 truth.
 
-Costs: a hidden element cannot be dragged in the grid at that breakpoint (its
-handle is hidden); two hidden elements in a row share one gap, so their markers
-overlap.
+Hidden elements in a row share one gap. The gap is too narrow to put their
+markers side by side, so each takes its slice of the marker's height (two: top
+and bottom half); `hiddenRuns()` in JS sets `--tdg-run-i` / `--tdg-run-n`.
+
+Cost: a hidden element cannot be dragged in the grid at that breakpoint (its
+handle is hidden).
 
 Supersedes the mini card in the spec `docs/superpowers/specs/2026-12-20-backend-grid-view-design.md`.
 

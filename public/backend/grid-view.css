@@ -199,10 +199,12 @@ ul.tdg-bp-lg > li[data-tdg-hidden~="lg"]::before,
 ul.tdg-bp-xl > li[data-tdg-hidden~="xl"]::before {
     content: "";
     position: absolute;
-    top: 0;
+    /* Hidden elements in a row share the gap: each takes its slice (JS sets
+       --tdg-run-i / --tdg-run-n), so every one of them stays reachable. */
+    top: calc(max(100%, 24px) * var(--tdg-run-i, 0) / var(--tdg-run-n, 1));
     left: calc(-1 * var(--tdg-gap));
     width: var(--tdg-gap);
-    height: max(100%, 24px);
+    height: calc(max(100%, 24px) / var(--tdg-run-n, 1) - 2px);
     border-radius: 2px;
     background: repeating-linear-gradient(135deg, rgba(125, 125, 125, .55) 0 3px, transparent 3px 6px);
     cursor: help;

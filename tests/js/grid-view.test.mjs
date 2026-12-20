@@ -107,3 +107,9 @@ test('liAttributes sets no overflow flag when every row fits', () => {
     const a = view.liAttributes(view.parseMarker(marker({ md: [6, 6, 0] })), I18N);
     assert.equal(a.attrs['data-tdg-over'], undefined);
 });
+
+test('hiddenRuns: position and length of each run of hidden elements', () => {
+    assert.deepEqual(view.hiddenRuns([false, true, false]), [null, [0, 1], null]);
+    assert.deepEqual(view.hiddenRuns([true, true, false, true, true, true]), [[0, 2], [1, 2], null, [0, 3], [1, 3], [2, 3]]);
+    assert.deepEqual(view.hiddenRuns([]), []);
+});

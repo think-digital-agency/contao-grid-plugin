@@ -122,6 +122,25 @@
     }
 
     // Toolbar notice: hidden elements are only a thin marker in the grid.
+    // Hidden elements in a row share one gap; each gets its slice of the
+    // marker's height: [index in run, run length] or null (ADR-012).
+    function hiddenRuns(flags) {
+        var out = [], start = 0;
+        for (var i = 0; i <= flags.length; i++) {
+            if (i < flags.length && flags[i]) {
+                continue;
+            }
+            for (var k = start; k < i; k++) {
+                out[k] = [k - start, i - start];
+            }
+            if (i < flags.length) {
+                out[i] = null;
+            }
+            start = i + 1;
+        }
+        return out;
+    }
+
     function hiddenNotice(count, bp, i18n) {
         if (!count) {
             return '';
@@ -132,7 +151,7 @@
     }
 
     if (typeof module !== 'undefined' && module.exports) {
-        module.exports = { parseMarker: parseMarker, liAttributes: liAttributes, shouldActivate: shouldActivate, readState: readState, hiddenNotice: hiddenNotice };
+        module.exports = { parseMarker: parseMarker, liAttributes: liAttributes, shouldActivate: shouldActivate, readState: readState, hiddenNotice: hiddenNotice, hiddenRuns: hiddenRuns };
         return;
     }
 
@@ -220,6 +239,14 @@
             list.classList.toggle('tdg-grid', state.mode === 'grid');
             BP.forEach(function (bp) {
                 list.classList.toggle('tdg-bp-' + bp, state.mode === 'grid' && state.bp === bp);
+            });
+            var items = Array.prototype.filter.call(list.children, function (li) { return li.tagName === 'LI'; });
+            var runs = hiddenRuns(items.map(function (li) {
+                return (' ' + (li.getAttribute('data-tdg-hidden') || '') + ' ').indexOf(' ' + state.bp + ' ') !== -1;
+            }));
+            items.forEach(function (li, k) {
+                li.style.setProperty('--tdg-run-i', runs[k] ? String(runs[k][0]) : '0');
+                li.style.setProperty('--tdg-run-n', runs[k] ? String(runs[k][1]) : '1');
             });
         });
 
