@@ -12,7 +12,7 @@ namespace ThinkDigital\ContaoGridPlugin\Grid;
  *
  *   xs             -> col-%d      / offset-%d
  *   sm|md|lg|xl     -> col-{bp}-%d / offset-{bp}-%d
- *   column value "hide"   -> d-{bp}-none
+ *   column value "hide"   -> d-none (xs) / d-{bp}-none (Bootstrap 4 has no d-xs-none)
  *   offset value  "reset" -> offset[-{bp}]-0   (hasColumnOffsetReset)
  */
 final class GridConfig
@@ -24,6 +24,14 @@ final class GridConfig
     public const SIZES = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'];
 
     public const HAS_OFFSET_RESET = true;
+
+    /**
+     * Bootstrap 4 display utilities (d-none, d-md-block, d-print-flex …). They
+     * belong on the grid column like col-*: on the inner element they hide only
+     * the content and leave an empty column. Exact names only, so look-alikes
+     * such as d-custom stay on the element.
+     */
+    public const DISPLAY_CLASS_PATTERN = '/^d-(?:(?:sm|md|lg|xl|print)-)?(?:none|inline|inline-block|block|table|table-row|table-cell|flex|inline-flex)$/';
 
     public static function columnClass(string $breakpoint, string $value): string
     {
@@ -37,6 +45,6 @@ final class GridConfig
 
     public static function hideClass(string $breakpoint): string
     {
-        return 'd-'.$breakpoint.'-none';
+        return 'xs' === $breakpoint ? 'd-none' : 'd-'.$breakpoint.'-none';
     }
 }

@@ -38,6 +38,8 @@ class GridSettingsWizard extends Widget
         parent::__construct($arrAttributes);
 
         $GLOBALS['TL_CSS']['contao-grid-plugin'] = 'bundles/contaogridplugin/backend/grid-settings.css|static';
+        // grid-effective.js must load before grid-settings.js (insertion order).
+        $GLOBALS['TL_JAVASCRIPT']['contao-grid-plugin-effective'] = 'bundles/contaogridplugin/backend/grid-effective.js|static';
         $GLOBALS['TL_JAVASCRIPT']['contao-grid-plugin'] = 'bundles/contaogridplugin/backend/grid-settings.js|static';
     }
 

@@ -59,3 +59,28 @@ jobs:
       # Composer plugin) would publish — and composer's non-interactive
       # allow-plugins prompt would otherwise hard-fail the install.
       - run: composer update --prefer-dist --no-interaction --no-progress --no-plugins
+
+  tests:
+    name: Tests (Contao ${{ matrix.contao }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - contao: '^5.3'
+            php: '8.3'
+          - contao: '^6.0'
+            php: '8.4'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: composer require --no-update "contao/core-bundle:${{ matrix.contao }}"
+      - run: composer update --prefer-dist --no-interaction --no-progress --no-plugins
+      - run: vendor/bin/phpunit
+      - run: node --test tests/js/*.test.mjs

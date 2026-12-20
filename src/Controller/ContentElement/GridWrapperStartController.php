@@ -12,6 +12,7 @@ use Contao\StringUtil;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use ThinkDigital\ContaoGridPlugin\Grid\GridClasses;
+use ThinkDigital\ContaoGridPlugin\Grid\GridConfig;
 
 /**
  * Grid wrapper (start) — native replacement for the legacy
@@ -34,6 +35,13 @@ class GridWrapperStartController extends AbstractContentElementController
 
     protected function getResponse(FragmentTemplate $template, ContentModel $model, Request $request): Response
     {
+        // Back-end list preview: the template opens/closes <div>s, which would
+        // swallow the following list rows and break the element list (and its
+        // sorting) after every wrapper. Contao's type label is enough there.
+        if ($this->isBackendScope($request)) {
+            return new Response('');
+        }
+
         $cssId = StringUtil::deserialize($model->cssID, true);
 
         // Legacy `class` = "ce_wrapper " . cssID[1], then the parseTemplate hook
@@ -43,7 +51,7 @@ class GridWrapperStartController extends AbstractContentElementController
             static fn (string $c): bool => '' !== $c,
         ));
 
-        $isGrid = static fn (string $c): bool => array_filter(
+        $isGrid = static fn (string $c): bool => 1 === preg_match(GridConfig::DISPLAY_CLASS_PATTERN, $c) || array_filter(
             self::GRID_PREFIXES,
             static fn (string $p): bool => str_starts_with($c, $p),
         ) !== [];
@@ -54,7 +62,13 @@ class GridWrapperStartController extends AbstractContentElementController
             array_values(array_filter($classes, static fn (string $c): bool => !$isGrid($c))),
         );
 
-        $template->set('wrapper_grid_class', implode(' ', $gridClasses) ?: 'col-12');
+        // No column class at all → full width, also when only visibility classes
+        // (u-hidden@…, d-*) are set; without it the wrapper shrinks to its content.
+        if ([] === array_filter($gridClasses, static fn (string $c): bool => str_starts_with($c, 'col-'))) {
+            array_unshift($gridClasses, 'col-12');
+        }
+
+        $template->set('wrapper_grid_class', implode(' ', $gridClasses));
         $template->set('wrapper_inner_class', implode(' ', $innerClasses));
         $template->set('wrapper_id', ($cssId[0] ?? '') !== '' ? ' id="'.$cssId[0].'"' : '');
 

@@ -13,11 +13,12 @@ contao-grid-plugin-bundle/
 ├── docs/
 │   ├── ARCHITECTURE.md · DECISIONS.md
 │   └── package-metadata/{de,en,logo.svg}
-├── public/backend/
-│   ├── grid-settings.css               back-end widget styles
-│   └── grid-settings.js                live preview + click/drag bars
-│                                       (served as bundles/contaogridplugin/…,
-│                                        registered via TL_CSS / TL_JAVASCRIPT)
+├── public/backend/                     served as bundles/contaogridplugin/backend/…
+│   ├── grid-settings.css               edit widget styles
+│   ├── grid-settings.js                edit widget: live preview + click/drag bars
+│   ├── grid-effective.js               edit widget: cascade per breakpoint incl. CSS field (shared fixture)
+│   ├── grid-view.css                   element list grid view: layout
+│   └── grid-view.js                    element list grid view: toolbar, marker → CSS vars
 └── src/
     ├── ContaoGridPluginBundle.php
     ├── ContaoManager/Plugin.php
@@ -25,15 +26,25 @@ contao-grid-plugin-bundle/
     ├── Resources/config/services.yaml  autowire scan (excludes Grid/GridConfig, Widget/)
     ├── Grid/
     │   ├── GridConfig.php               the one fixed grid (static)
-    │   └── GridClasses.php              row -> "col-* offset-*"  (service)
+    │   ├── GridClasses.php              row -> "col-* offset-*"  (service)
+    │   └── GridLayout.php               row -> effective span/offset/hidden per bp (service)
     ├── Twig/GridClassesExtension.php    simple_grid_classes()
+    ├── Backend/BackendIcons.php         Contao icons as HTML for the grid-view toolbar (service)
     ├── EventListener/
     │   ├── ParseTemplateListener.php    #[AsHook('parseTemplate')]
-    │   └── ContentPaletteListener.php   #[AsCallback] config.onload + config.onsubmit
+    │   ├── ContentPaletteListener.php   #[AsCallback] config.onload + config.onsubmit
+    │   │                                + grid_info button_callback (class hint + layout marker)
+    │   └── ListViewAssetsListener.php   #[AsCallback] config.onload: grid view assets (list views only)
     ├── Widget/GridSettingsWizard.php    BE_FFL 'gridSettingsWizard'
     └── Controller/ContentElement/
         ├── GridWrapperStartController.php   dma_simplegrid_wrapper_start
         └── GridWrapperStopController.php    dma_simplegrid_wrapper_stop
+                                             (both: empty response in back-end scope)
+tests/
+├── Fixtures/layout-cases.json           shared PHP/JS cases for the cascade
+├── Grid/ · EventListener/ · Controller/ PHPUnit (vendor/bin/phpunit)
+├── js/                                  node --test tests/js/*.test.mjs
+└── browser/                             Playwright acceptance against a real back end
 ```
 
 The wrapper Twig templates (`content_element/grid_wrapper_{start,stop}.html.twig`)
@@ -57,9 +68,30 @@ tl_content row
    legacy templates ($template->class)   modern fragment templates (designplus_*)
 ```
 
-The Design+ theme also has its own `_macros/grid.html.twig` that parses the same
-columns independently (for templates extending `_base.html.twig`) — it does not
-call into this bundle. The bootstrap4 mapping matches on both sides.
+The Design+ theme takes these classes from `simple_grid_classes()` for every
+content element (its ADR-40); its older macros that parsed the fields themselves
+are deprecated there. Hidden = `d-none` (xs) / `d-{bp}-none` (ADR-010); the grid
+view additionally reads Design+'s `u-hidden@{bp}-up/-down` (ADR-011).
+
+### Grid view of the element list (ADR-009)
+
+```
+tl_content row ──► GridLayout::forRow()  (plugin fields > cssID[1] classes, cascade xs→xl,
+                        │                  wrappers always 12/12)
+                        ▼
+   grid_info operation (primary) ──► <span class="tdg-marker" hidden data-tdg='{"w":0,"bp":{"xs":[12,0,0],…}}'>
+                        │            (first marker of a request also carries data-tdg-i18n)
+                        ▼
+   grid-view.js: marker → .tl_content → <li>: --tdg-span-{bp}, --tdg-off-{bp},
+                 data-tdg-hidden, data-tdg-label-{bp}, data-tdg-wrapper;
+                 toolbar before the <ul>; ul.tdg-grid.tdg-bp-{bp} from localStorage
+                        ▼
+   grid-view.css: flex wrap, width = (100% + gap) · span/12 − gap, badge, compact card
+```
+
+Toggle off = no `tdg-grid` class = Contao's own list. Not active in select
+mode, the picker and grouped (non-`sorting`) views. Contao's sortable stays
+untouched; rows remain direct children of the list.
 
 ## Value format
 
